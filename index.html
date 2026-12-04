@@ -711,7 +711,7 @@ ul.ev{list-style:none;margin:0;padding:0;display:grid;gap:12px}
 @media (max-width:900px){.hero-fig{grid-template-columns:1fr}}
 .page-head.wide{max-width:none}
 .page-head.wide h1{font-size:clamp(1.5rem,5vw,3.4rem)}
-@media (min-width:520px){.page-head.wide h1{white-space:nowrap}}
+@media (min-width:520px){.page-head.wide h1{white-space:nowrap}.page-head.wide h1.h-wrap{white-space:normal;font-size:clamp(1.5rem,4vw,2.9rem)}}
 .imp-h{margin-bottom:8px}
 .imp-btn{display:inline-flex;align-items:center;gap:10px;padding:6px 0;background:none;border:0;font:inherit;color:inherit;cursor:pointer;text-align:left}
 .imp-btn svg{width:20px;height:20px;flex:none;color:var(--ink-3);transition:transform .3s}
@@ -1554,6 +1554,7 @@ var FORCES = [
   {n:7, id:"F7", name:"Adaptación de datos, infraestructuras y arquitecturas para la expansión de la IA", desc:"La expansión de la IA impulsa nuevas necesidades de datos, modernización de sistemas heredados, capacidad computacional, energía e integración entre sistemas digitales y físicos.", trends:["T13","T15","T17","T20"]}
 ];
 var FORCE_IDS = FORCES.map(function(f){ return f.id; });
+function DID(id){ if(typeof id!=="string") return id; var m=/^([FT])(\d+)$/.exec(id); return m? (m[1]==="F"? "A" : "F")+m[2] : id; }
 var EV_IDS=[]; FORCES.forEach(function(f){ f.trends.forEach(function(id){ EV_IDS.push(id); }); }); ALL_TRENDS=EV_IDS.slice();
 FORCES.forEach(function(f){ TITLES[f.id]=f.name; });
 function fById(id){ for(var i=0;i<FORCES.length;i++){ if(FORCES[i].id===id) return FORCES[i]; } return null; }
@@ -1633,7 +1634,7 @@ function normalizeState(raw){
       lf = (lg.forces && typeof lg.forces==="object")? lg.forces : {},
       lfr = (lf.ratings && typeof lf.ratings==="object")? lf.ratings : {},
       lfc = (lf.certainty && typeof lf.certainty==="object")? lf.certainty : {};
-  /* votación actual: una valoración de impacto y de certidumbre por evidencia (T1–T20) */
+  /* votación actual: una valoración de impacto y de certidumbre por evidencia (F1–F20) */
   EV_IDS.forEach(function(id){
     var v=rr[id]||lr[id]; if(lvl(v) && v!=="sin-info") s.ratings[id]=v;
     var k=rc[id]||lc[id]; if(cert(k) && s.ratings[id]) s.certainty[id]=k;
@@ -1838,7 +1839,7 @@ function heroCapLabel(q,name,k){
 }
 function heroSvg(){
   var sel=ui.heroSel||"", still=sel?' class="still"':'';
-  var s='<svg'+still+' viewBox="-540 -380 1080 760" role="group" aria-label="Mapa de las siete fuerzas de cambio y de las capacidades del CIO. Pulsa una fuerza, una evidencia o una capacidad para ver su nombre.">';
+  var s='<svg'+still+' viewBox="-540 -380 1080 760" role="group" aria-label="Mapa de los siete ámbitos de transformación y de las capacidades del CIO. Pulsa un ámbito, una fuerza de cambio o una capacidad para ver su nombre.">';
   s+='<g fill="none" stroke="var(--line-strong)" stroke-dasharray="2 6" opacity=".7"><circle r="'+RC+'"/><circle r="'+RN+'"/></g>';
   var idx=0, callout="", selAng=null;
   GEO.sectors.forEach(function(sec){
@@ -1849,15 +1850,15 @@ function heroSvg(){
     s+='<path d="'+arc(RN,sec.a0,sec.a1)+'" fill="none" stroke="transparent" stroke-width="90"/>';
     f.trends.forEach(function(id){
       var p=P(RN, GEO.nodes[id].ang), on=(sel==="t:"+id);
-      if(on){ selAng=GEO.nodes[id].ang; callout=heroCallout(GEO.nodes[id].ang,RN+14,RB+34,16,id+" · "+TITLES[id],"var(--c)",20).replace('<g ','<g class="f'+sec.n+'" '); }
-      s+='<circle class="nd" style="--i:'+(idx++)+';cursor:pointer" cx="'+f1(p[0])+'" cy="'+f1(p[1])+'" r="'+(on?14:10)+'" fill="var(--c)"'+(on?' stroke="var(--ink)" stroke-width="2.5"':'')+' data-pick="t:'+id+'" tabindex="0" role="button" aria-label="'+esc(id+" · "+TITLES[id])+'"/>';
+      if(on){ selAng=GEO.nodes[id].ang; callout=heroCallout(GEO.nodes[id].ang,RN+14,RB+34,16,DID(id)+" · "+TITLES[id],"var(--c)",20).replace('<g ','<g class="f'+sec.n+'" '); }
+      s+='<circle class="nd" style="--i:'+(idx++)+';cursor:pointer" cx="'+f1(p[0])+'" cy="'+f1(p[1])+'" r="'+(on?14:10)+'" fill="var(--c)"'+(on?' stroke="var(--ink)" stroke-width="2.5"':'')+' data-pick="t:'+id+'" tabindex="0" role="button" aria-label="'+esc(DID(id)+" · "+TITLES[id])+'"/>';
     });
-    if(sel==="d"+sec.n){ selAng=mid; callout=heroCallout(mid,RB+5,RB+30,26,f.id+" · "+f.name,"var(--c)",18).replace('<g ','<g class="f'+sec.n+'" '); }
+    if(sel==="d"+sec.n){ selAng=mid; callout=heroCallout(mid,RB+5,RB+30,26,DID(f.id)+" · "+f.name,"var(--c)",18).replace('<g ','<g class="f'+sec.n+'" '); }
     s+='</g>';
   });
   if(/^c\d$/.test(sel)) selAng=-90+60*(+sel.slice(1));
   var nA=selAng==null?null:(((selAng%360)+360)%360), hideT=(nA!=null && nA>=140 && nA<=285);
-  [["Fuerzas de cambio",RB+16],["Evidencias",RN+16],["Capacidades",RC+26]].forEach(function(w,i){
+  [["Ámbitos de transformación",RB+16],["Fuerzas de cambio",RN+16],["Capacidades",RC+26]].forEach(function(w,i){
     var r=w[1], p0=P(r,-165), p1=P(r,-105);
     s+='<path id="hp'+i+'" d="M'+f1(p0[0])+' '+f1(p0[1])+'A'+r+' '+r+' 0 0 1 '+f1(p1[0])+' '+f1(p1[1])+'" fill="none"/>';
     s+='<text font-size="16" font-weight="700" fill="var(--ink)" stroke="var(--bg,#0b1020)" stroke-width="4" stroke-linejoin="round" paint-order="stroke" font-family="var(--font-ui)" letter-spacing=".5" pointer-events="none" style="transition:opacity .2s;opacity:'+(hideT?0:1)+'"><textPath href="#hp'+i+'" startOffset="50%" text-anchor="middle">'+w[0]+'</textPath></text>';
@@ -1874,7 +1875,7 @@ function heroSvg(){
   return s;
 }
 function visionSvg(){
-  var st=state, s='<svg viewBox="-312 -312 624 624" role="group" aria-label="Tu mapa personal del CIO 2032: evidencias agrupadas por fuerza de cambio, evidencias favoritas y capacidades">';
+  var st=state, s='<svg viewBox="-312 -312 624 624" role="group" aria-label="Tu mapa personal del CIO 2032: fuerzas de cambio agrupadas por ámbito de transformación, fuerzas de cambio favoritas y capacidades">';
   s+='<g fill="none" stroke="var(--line-strong)" stroke-dasharray="2 6" opacity=".7"><circle r="'+RC+'"/><circle r="'+RN+'"/></g>';
   GEO.sectors.forEach(function(sec){
     s+='<path class="f'+sec.n+'" d="'+arc(RB,sec.a0,sec.a1)+'" fill="none" stroke="var(--c)" stroke-width="6" stroke-linecap="round"/>';
@@ -1905,7 +1906,7 @@ function visionSvg(){
   EV_IDS.forEach(function(id){
     var g=GEO.nodes[id], f=fOf(id), p=P(RN,g.ang), l=P(RL+4,g.ang), r=st.ratings[id], fav=isFav(st,id), lv=lvl(r), kk=st.certainty[id];
     var cx=f1(p[0]), cy=f1(p[1]), rr=radii[r]||5;
-    s+='<g class="vnode f'+f.n+'" role="button" tabindex="0" data-action="vis-focus" data-trend="'+id+'" aria-label="'+esc("Evidencia "+id+" · "+TITLES[id])+'. Impacto: '+(lv? esc(lv.label):"sin valorar")+'. Certeza: '+(cert(kk)? esc(cert(kk).label) : "sin valorar")+(fav?". Favorita":"")+'">';
+    s+='<g class="vnode f'+f.n+'" role="button" tabindex="0" data-action="vis-focus" data-trend="'+id+'" aria-label="'+esc("Fuerza de cambio "+DID(id)+" · "+TITLES[id])+'. Impacto: '+(lv? esc(lv.label):"sin valorar")+'. Certeza: '+(cert(kk)? esc(cert(kk).label) : "sin valorar")+(fav?". Favorita":"")+'">';
     s+='<circle cx="'+cx+'" cy="'+cy+'" r="22" fill="transparent"/>';
     if(fav){ s+='<circle cx="'+cx+'" cy="'+cy+'" r="'+(rr+7)+'" fill="none" stroke="var(--fav)" stroke-width="2.2"/>'; }
     if(!r) s+='<circle class="vk" cx="'+cx+'" cy="'+cy+'" r="4.5" fill="var(--line-strong)"/>';
@@ -1914,7 +1915,7 @@ function visionSvg(){
     else if(kk==="medio-alto") s+='<circle class="vk" cx="'+cx+'" cy="'+cy+'" r="'+rr+'" fill="var(--c)" fill-opacity=".62" stroke="var(--c)" stroke-width="2"/>';
     else s+='<circle class="vk" cx="'+cx+'" cy="'+cy+'" r="'+rr+'" fill="var(--c)"/>';
     if(fav){ var sx=p[0]+rr+6, sy=p[1]-rr-6; s+='<path d="'+STAR_D+'" transform="translate('+f1(sx-7)+' '+f1(sy-7)+') scale(.7)" fill="var(--fav)" stroke="var(--bg)" stroke-width="1.2" stroke-linejoin="round"/>'; }
-    s+='<text x="'+f1(l[0])+'" y="'+f1(l[1]+4)+'" text-anchor="middle" font-size="11" font-weight="700" fill="var(--c-ink)" font-family="var(--font-ui)" pointer-events="none">'+id+'</text>';
+    s+='<text x="'+f1(l[0])+'" y="'+f1(l[1]+4)+'" text-anchor="middle" font-size="11" font-weight="700" fill="var(--c-ink)" font-family="var(--font-ui)" pointer-events="none">'+DID(id)+'</text>';
     s+='</g>';
   });
   return s+'</svg>';
@@ -1933,9 +1934,9 @@ var STAR_D="M10 2.6l2.2 4.6 5 .7-3.6 3.5.9 5-4.5-2.4-4.5 2.4.9-5L2.8 7.9l5-.7z";
 function starSvg(){ return '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="'+STAR_D+'"/></svg>'; }
 function fchipHtml(f, mode){
   var n=forceEv(state,f), full=forceFull(state,f), fv=favIn(state,f);
-  var inner='<b>'+f.id+'</b><span>'+n+' de '+f.trends.length+(fv? ' · ★ '+fv : '')+'</span>';
+  var inner='<b>'+DID(f.id)+'</b><span>'+n+' de '+f.trends.length+(fv? ' · ★ '+fv : '')+'</span>';
   var cls='fchip f'+f.n+(full?' done':'')+(fv?' hl':'');
-  var lab=f.id+': '+f.name+'. '+n+' de '+f.trends.length+' evidencias evaluadas'+(fv? '. '+fv+' favorita'+(fv===1?'':'s') : '');
+  var lab=DID(f.id)+': '+f.name+'. '+n+' de '+f.trends.length+' fuerzas de cambio evaluadas'+(fv? '. '+fv+' favorita'+(fv===1?'':'s') : '');
   return '<button type="button" class="'+cls+'" data-action="f-open" data-id="'+f.id+'" aria-label="'+esc(lab)+'" data-key="chip-'+mode+'-'+f.id+'">'+inner+'</button>';
 }
 function trendDetailHtml(id){
@@ -1944,16 +1945,16 @@ function trendDetailHtml(id){
   var cons=Array.isArray(c.consecuencias)? c.consecuencias : [];
   var evBody = ev.length? '<ul class="ev evl">'+ev.map(function(e){
       var ok=(typeof e.u==="string" && /^https:\/\//.test(e.u));
-      return '<li><p>'+(ok? '<a class="evt" href="'+esc(e.u)+'" target="_blank" rel="noopener noreferrer">'+esc(e.t)+'</a>' : esc(e.t))+'</p></li>'; }).join("")+'</ul>' : pendingBlock("Noticias pendientes de incorporar");
+      return '<li><p>'+(ok? '<a class="evt" href="'+esc(e.u)+'" target="_blank" rel="noopener noreferrer">'+esc(e.t)+'</a>' : esc(e.t))+'</p></li>'; }).join("")+'</ul>' : pendingBlock("Evidencias pendientes de incorporar");
   var consBody = cons.length? '<ol class="cons">'+cons.map(function(x){return '<li><p>'+esc(x)+'</p></li>';}).join("")+'</ol>' : pendingBlock("Consecuencias pendientes de incorporar");
-  return '<h4>'+esc("Evidencia "+id+" · "+TITLES[id])+'</h4>'+
+  return '<h4>'+esc("Fuerza de cambio "+DID(id)+" · "+TITLES[id])+'</h4>'+
     (c.titulo? '<p class="fd-claim">'+esc(c.titulo)+'</p>' : '')+
     (c.descripcion? '<h5>Descripción</h5><p>'+esc(c.descripcion)+'</p>' : '')+
     '<h5>Impacto en el rol del CIO</h5>'+(c.impacto? '<p>'+esc(c.impacto)+'</p>' : pendingBlock("Pendiente de incorporar"))+
     '<h5>Consecuencias para el CIO</h5>'+consBody+
-    '<h5>Noticias relacionadas'+(ev.length? ' ('+ev.length+')' : '')+'</h5>'+evBody;
+    '<h5>Evidencias relacionadas'+(ev.length? ' ('+ev.length+')' : '')+'</h5>'+evBody;
 }
-var Q_IMP="¿Qué impacto podría tener esta evidencia sobre el rol y las responsabilidades del CIO de aquí a 2032?";
+var Q_IMP="¿Qué impacto podría tener esta fuerza de cambio sobre el rol y las responsabilidades del CIO de aquí a 2032?";
 var Q_CERT="¿Qué grado de certeza tienes sobre la consolidación de este fenómeno de aquí a 2032?";
 function evCardHtml(id, f){
   var r=state.ratings[id], kc=state.certainty[id], ok=evDone(state,id), fav=isFav(state,id), open=!!ui.fzMore[id];
@@ -1963,18 +1964,18 @@ function evCardHtml(id, f){
   }).join("");
   var certs=CERTS.map(function(k){ var on=kc===k.id, just=ui.just==="cert:"+id+":"+k.id;
     return '<button type="button" class="eo '+(on?"is-sel ":"")+(just?"just":"")+'" role="radio" aria-checked="'+on+'"'+(r?'':' disabled')+' data-action="cert" data-trend="'+id+'" data-v="'+k.id+'" data-key="cert-'+id+'-'+k.id+'">'+barsGlyph({id:"c",bars:k.bars})+'<span>'+esc(k.label)+'</span></button>'; }).join("");
-  var star='<button type="button" class="ev-star'+(fav?' on':'')+(ui.just==="fav:"+id?' just':'')+'" data-action="fav" data-trend="'+id+'" aria-pressed="'+fav+'" aria-label="'+(fav? 'Quitar la evidencia '+id+' de favoritas' : 'Marcar la evidencia '+id+' como favorita')+'" title="'+(fav? 'Favorita' : 'Marcar como favorita')+'" data-key="fav-'+id+'">'+starSvg()+'</button>';
+  var star='<button type="button" class="ev-star'+(fav?' on':'')+(ui.just==="fav:"+id?' just':'')+'" data-action="fav" data-trend="'+id+'" aria-pressed="'+fav+'" aria-label="'+(fav? 'Quitar la fuerza de cambio '+DID(id)+' de favoritas' : 'Marcar la fuerza de cambio '+DID(id)+' como favorita')+'" title="'+(fav? 'Favorita' : 'Marcar como favorita')+'" data-key="fav-'+id+'">'+starSvg()+'</button>';
   var detail = open? '<div class="ev-det ftr-detail" id="fd-'+id+'">'+trendDetailHtml(id)+
-      '<label class="cm-l" for="cm-'+id+'">Comentario sobre esta evidencia<span class="soft">Opcional</span></label>'+
+      '<label class="cm-l" for="cm-'+id+'">Comentario sobre esta fuerza de cambio<span class="soft">Opcional</span></label>'+
       '<textarea class="cm" id="cm-'+id+'" rows="3" maxlength="800" data-input="comment" data-trend="'+id+'" data-key="cm-'+id+'" placeholder="Escribe aquí si quieres aportar algo más.">'+esc(state.comments[id]||"")+'</textarea>'+
       '<button type="button" class="btn btn-text fd-close" data-action="f-more" data-trend="'+id+'" data-key="close-'+id+'">Cerrar</button></div>' : '';
-  return '<article class="evc f'+f.n+(ok?' done':'')+(fav?' fav':'')+(open?' open':'')+'" id="ev-'+id+'" aria-label="Evidencia '+id+': '+esc(TITLES[id])+'">'+
-    '<div class="ev-id"><div class="ev-tag"><span class="ev-kind">Evidencia</span><span class="tid">'+id+'</span>'+(ok? '<span class="ev-ok">'+checkSvg()+'Evaluada</span>' : '')+'</div>'+
+  return '<article class="evc f'+f.n+(ok?' done':'')+(fav?' fav':'')+(open?' open':'')+'" id="ev-'+id+'" aria-label="Fuerza de cambio '+DID(id)+': '+esc(TITLES[id])+'">'+
+    '<div class="ev-id"><div class="ev-tag"><span class="ev-kind">Fuerza de cambio</span><span class="tid">'+DID(id)+'</span>'+(ok? '<span class="ev-ok">'+checkSvg()+'Evaluada</span>' : '')+'</div>'+
       '<h3 class="ev-t">'+esc(TITLES[id])+'</h3>'+
       '<button type="button" class="btn btn-text ev-more" data-action="f-more" data-trend="'+id+'" aria-expanded="'+open+'" aria-controls="fd-'+id+'" data-key="more-'+id+'">'+(open? "Cerrar" : "Saber más")+'</button></div>'+
     '<div class="ev-vote">'+
-      '<div class="ev-g"><span class="ev-gl" id="gi-'+id+'">Impacto</span><div class="ev-opts" role="radiogroup" aria-label="'+esc('Impacto de la evidencia '+id)+'">'+opts+'</div></div>'+
-      '<div class="ev-g"><span class="ev-gl" id="gc-'+id+'">Certidumbre</span><div class="ev-opts" role="radiogroup" aria-label="'+esc('Certidumbre de la evidencia '+id)+'">'+certs+'</div></div>'+
+      '<div class="ev-g"><span class="ev-gl" id="gi-'+id+'">Impacto</span><div class="ev-opts" role="radiogroup" aria-label="'+esc('Impacto de la fuerza de cambio '+DID(id))+'">'+opts+'</div></div>'+
+      '<div class="ev-g"><span class="ev-gl" id="gc-'+id+'">Certidumbre</span><div class="ev-opts" role="radiogroup" aria-label="'+esc('Certidumbre de la fuerza de cambio '+DID(id))+'">'+certs+'</div></div>'+
           '</div>'+star+detail+'</article>';
 }
 function viewFuerzas(r){
@@ -1983,52 +1984,52 @@ function viewFuerzas(r){
   var anim = ui.keep? "" : (ui.fzDir==="prev"? "fq-prev" : "fq-next");
   var steps=FORCES.map(function(g,i){
     var c=forceEv(state,g), d=forceFull(state,g), cur=(i+1===n), fv=favIn(state,g);
-    return '<button type="button" class="fq-step f'+g.n+(d?' done':'')+(cur?' cur':'')+'" data-action="f-step" data-n="'+(i+1)+'"'+(cur?' aria-current="step"':'')+' aria-label="Fuerza '+(i+1)+' de 7: '+esc(g.name)+'. '+c+' de '+g.trends.length+' evidencias evaluadas'+(fv? ', '+fv+' favorita'+(fv===1?'':'s') : '')+'" data-key="step-'+g.id+'"><b>'+g.id+'</b><small>'+c+'/'+g.trends.length+'</small></button>';
+    return '<button type="button" class="fq-step f'+g.n+(d?' done':'')+(cur?' cur':'')+'" data-action="f-step" data-n="'+(i+1)+'"'+(cur?' aria-current="step"':'')+' aria-label="Ámbito '+(i+1)+' de 7: '+esc(g.name)+'. '+c+' de '+g.trends.length+' fuerzas de cambio evaluadas'+(fv? ', '+fv+' favorita'+(fv===1?'':'s') : '')+'" data-key="step-'+g.id+'"><b>'+DID(g.id)+'</b><small>'+c+'/'+g.trends.length+'</small></button>';
   }).join("");
   var pend=f.trends.length-fd;
-  var nextBtn='<button type="button" class="btn btn-primary btn-lg fq-next-btn'+(full?' ready':'')+'" data-action="f-next" data-key="fq-next">'+(last? 'Revisar mi votación' : 'Siguiente fuerza')+'</button>';
+  var nextBtn='<button type="button" class="btn btn-primary btn-lg fq-next-btn'+(full?' ready':'')+'" data-action="f-next" data-key="fq-next">'+(last? 'Revisar mi votación' : 'Siguiente ámbito')+'</button>';
   var fv=favIn(state,f);
   return '<section class="wrap page fz fq-page">'+
-    '<div class="fq-top"><a class="back" href="#mapa">'+backSvg()+'Mapa</a><p class="fq-count" aria-live="polite"><b>Fuerza '+n+' de '+FORCES.length+'</b><span>'+done+' de '+total+' evidencias evaluadas</span></p></div>'+
-    '<div class="fq-bar" role="progressbar" aria-valuemin="0" aria-valuemax="'+total+'" aria-valuenow="'+done+'" aria-label="Evidencias evaluadas"><i style="width:'+(done*100/total)+'%"></i></div>'+
-    '<div class="fq-steps" role="group" aria-label="Fuerzas de cambio">'+steps+'</div>'+
+    '<div class="fq-top"><a class="back" href="#mapa">'+backSvg()+'Mapa</a><p class="fq-count" aria-live="polite"><b>Ámbito '+n+' de '+FORCES.length+'</b><span>'+done+' de '+total+' fuerzas de cambio evaluadas</span></p></div>'+
+    '<div class="fq-bar" role="progressbar" aria-valuemin="0" aria-valuemax="'+total+'" aria-valuenow="'+done+'" aria-label="Fuerzas de cambio evaluadas"><i style="width:'+(done*100/total)+'%"></i></div>'+
+    '<div class="fq-steps" role="group" aria-label="Ámbitos de transformación">'+steps+'</div>'+
     '<div class="fq-stage f'+f.n+(anim? ' '+anim : '')+'">'+
-      '<article class="fqh" aria-labelledby="ft-'+f.id+'"><div class="fc-head"><span class="fc-code">'+f.id+'</span><span class="fc-state'+(full?' ok':'')+'">Fuerza de cambio · '+fd+' de '+f.trends.length+' evidencias evaluadas'+(fv? ' · '+fv+' favorita'+(fv===1?'':'s') : '')+'</span></div>'+
+      '<article class="fqh" aria-labelledby="ft-'+f.id+'"><div class="fc-head"><span class="fc-code">'+DID(f.id)+'</span><span class="fc-state'+(full?' ok':'')+'">Ámbito de transformación · '+fd+' de '+f.trends.length+' fuerzas de cambio evaluadas'+(fv? ' · '+fv+' favorita'+(fv===1?'':'s') : '')+'</span></div>'+
         '<h2 id="ft-'+f.id+'">'+esc(f.name)+'</h2><p class="fc-desc">'+esc(f.desc)+'</p></article>'+
-      '<aside class="ev-cta" role="note" aria-label="Instrucciones de votación"><h3><span class="vota">¡VOTA</span> LAS EVIDENCIAS DE ESTA FUERZA DE CAMBIO!</h3><p class="ev-cta-lead">Pensando en el CIO de 2032, evalúa cada evidencia según estos dos criterios:</p><ul><li><b>Impacto</b><span>¿Cuánto podría transformar las funciones, responsabilidades y capacidades del CIO?</span></li><li><b>Certidumbre</b><span>¿Qué probabilidad tiene este cambio de consolidarse de aquí a 2032?</span></li><li class="fv"><b>Favoritos</b><span>Marca con una estrella las evidencias que consideres especialmente relevantes.</span></li></ul></aside>'+
-      '<p class="fc-sub">Evidencias asociadas ('+f.trends.length+')</p>'+
+      '<aside class="ev-cta" role="note" aria-label="Instrucciones de votación"><h3><span class="vota">¡VOTA</span> LAS FUERZAS DE CAMBIO!</h3><p class="ev-cta-lead">Pensando en el CIO de 2032, evalúa cada fuerza según:</p><ul><li><b>Impacto</b><span>¿Cuánto podría transformar las funciones, responsabilidades y capacidades del CIO?</span></li><li><b>Certidumbre</b><span>¿Qué probabilidad tiene de consolidarse de aquí a 2032?</span></li><li class="fv"><b>Favoritos</b><span>Destaca con una estrella las fuerzas que quieras, sin límite.</span></li></ul></aside>'+
+      '<p class="fc-sub">Fuerzas de cambio asociadas ('+f.trends.length+')</p>'+
       '<div class="ev-list">'+f.trends.map(function(id){ return evCardHtml(id,f); }).join("")+'</div>'+
     '</div>'+
-    '<div class="navbar fq-nav"><button type="button" class="btn btn-text" data-action="f-prev" data-key="fq-prev">'+(n===1? 'Volver al mapa' : 'Fuerza anterior')+'</button>'+
-      '<div class="fq-nextwrap">'+(full? '' : '<span class="hint" style="margin:0">'+(pend===1? 'Falta 1 evidencia por valorar en esta fuerza.' : 'Faltan '+pend+' evidencias por valorar en esta fuerza.')+' Puedes seguir y volver después.</span>')+nextBtn+'</div></div>'+
+    '<div class="navbar fq-nav"><button type="button" class="btn btn-text" data-action="f-prev" data-key="fq-prev">'+(n===1? 'Volver al mapa' : 'Ámbito anterior')+'</button>'+
+      '<div class="fq-nextwrap">'+(full? '' : '<span class="hint" style="margin:0">'+(pend===1? 'Falta 1 fuerza de cambio por valorar en este ámbito.' : 'Faltan '+pend+' fuerzas de cambio por valorar en este ámbito.')+' Puedes seguir y volver después.</span>')+nextBtn+'</div></div>'+
   '</section>';
 }
 function viewResumen(){
   var total=EV_IDS.length, done=evCount(state), ok=!!state.fzOk, all=(done===total), favs=EV_IDS.filter(function(id){ return isFav(state,id); });
-  var spot=favs.length? favs.map(function(id){ var f=fOf(id); return '<li class="f'+f.n+'"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="'+STAR_D+'" fill="currentColor"/></svg><span><b>'+id+'</b> '+esc(TITLES[id])+' <small class="note">'+f.id+'</small></span></li>'; }).join("")
-    : '<li class="note">No has marcado ninguna evidencia como favorita. Es opcional.</li>';
+  var spot=favs.length? favs.map(function(id){ var f=fOf(id); return '<li class="f'+f.n+'"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="'+STAR_D+'" fill="currentColor"/></svg><span><b>'+DID(id)+'</b> '+esc(TITLES[id])+' <small class="note">'+DID(f.id)+'</small></span></li>'; }).join("")
+    : '<li class="note">No has marcado ninguna fuerza de cambio como favorita. Es opcional.</li>';
   var groups=FORCES.map(function(f){
     var rows=f.trends.map(function(id){
       var on=isFav(state,id), l=lvl(state.ratings[id]), k=cert(state.certainty[id]), dn=evDone(state,id);
-      return '<a class="rs-row f'+f.n+(on?' on':'')+(dn?'':' pend')+'" href="#fuerza-'+f.n+'" aria-label="Modificar la evidencia '+esc(id+": "+TITLES[id])+'">'+
-        '<span class="rs-code tid">'+id+'</span>'+
+      return '<a class="rs-row f'+f.n+(on?' on':'')+(dn?'':' pend')+'" href="#fuerza-'+f.n+'" aria-label="Modificar la fuerza de cambio '+esc(DID(id)+": "+TITLES[id])+'">'+
+        '<span class="rs-code tid">'+DID(id)+'</span>'+
         '<span class="rs-t">'+esc(TITLES[id])+(on? '<span class="rs-fav">'+starSvg()+'Favorita</span>' : '')+'</span>'+
         '<span class="rs-v"><small>Impacto</small>'+(l? '<span class="rs-scale">'+barsGlyph(l)+'<b>'+esc(l.label)+'</b></span>' : '<span class="note">Sin valorar</span>')+'</span>'+
         '<span class="rs-v"><small>Certidumbre</small>'+(k? '<span class="rs-scale">'+barsGlyph({id:"c",bars:k.bars})+'<b>'+esc(k.label)+'</b></span>' : '<span class="note">Sin valorar</span>')+'</span></a>';
     }).join("");
-    return '<section class="rs-grp f'+f.n+'"><header><span class="fc-code">'+f.id+'</span><h2>'+esc(f.name)+'</h2><span class="rs-cnt">'+forceEv(state,f)+' de '+f.trends.length+' evaluadas</span></header><div class="rs-list">'+rows+'</div></section>';
+    return '<section class="rs-grp f'+f.n+'"><header><span class="fc-code">'+DID(f.id)+'</span><h2>'+esc(f.name)+'</h2><span class="rs-cnt">'+forceEv(state,f)+' de '+f.trends.length+' evaluadas</span></header><div class="rs-list">'+rows+'</div></section>';
   }).join("");
   var fp=firstPendingEv(state), fpN=fp? fOf(fp).n : 1;
   return '<section class="wrap page fz rs-page">'+
     '<a class="back" href="#fuerza-7">'+backSvg()+'Volver a las valoraciones</a>'+
-    '<header class="page-head"><h1 class="h-q">Resumen de tu votación</h1><p class="lead">Revisa las valoraciones de cada evidencia y tus favoritas. Pulsa cualquier evidencia para modificarla. Cuando estés conforme, confirma tus respuestas.</p></header>'+
-    '<div class="rs-stats"><div><b>'+done+' de '+total+'</b><span>evidencias evaluadas</span></div><div><b>'+favs.length+'</b><span>evidencia'+(favs.length===1?'':'s')+' favorita'+(favs.length===1?'':'s')+'</span></div><div><b>'+forcesDone(state)+' de '+FORCES.length+'</b><span>fuerzas completas</span></div></div>'+
-    '<div class="rs-top3"><h2>Tus evidencias favoritas</h2><ul>'+spot+'</ul></div>'+
+    '<header class="page-head"><h1 class="h-q">Resumen de tu votación</h1><p class="lead">Revisa las valoraciones de cada fuerza de cambio y tus favoritas. Pulsa cualquier fuerza de cambio para modificarla. Cuando estés conforme, confirma tus respuestas.</p></header>'+
+    '<div class="rs-stats"><div><b>'+done+' de '+total+'</b><span>fuerzas de cambio evaluadas</span></div><div><b>'+favs.length+'</b><span>fuerza de cambio'+(favs.length===1?'':'s')+' favorita'+(favs.length===1?'':'s')+'</span></div><div><b>'+forcesDone(state)+' de '+FORCES.length+'</b><span>ámbitos completos</span></div></div>'+
+    '<div class="rs-top3"><h2>Tus fuerzas de cambio favoritas</h2><ul>'+spot+'</ul></div>'+
     groups+
     ownTrendsHtml()+
     (ok? '<div class="banner real" role="status"><span><b>Respuestas confirmadas.</b> Puedes seguir modificándolas; deberás confirmarlas de nuevo.</span></div>' : '')+
     '<div class="navbar"><div class="rs-edit"><a class="btn" href="#fuerza-'+(all? 1 : fpN)+'">'+(all? 'Modificar valoraciones' : 'Ir a la primera pendiente')+'</a></div>'+
-      '<div class="fq-nextwrap">'+(all? '' : '<span class="hint" style="margin:0">Te faltan '+(total-done)+' evidencias por valorar (impacto y certidumbre) para confirmar.</span>')+
+      '<div class="fq-nextwrap">'+(all? '' : '<span class="hint" style="margin:0">Te faltan '+(total-done)+' fuerzas de cambio por valorar (impacto y certidumbre) para confirmar.</span>')+
       '<button type="button" class="btn btn-primary btn-lg" data-action="fz-confirm" data-key="fz-confirm"'+(all?'':' disabled')+'>'+(ok? (state.caps.confirmed? 'Ver mis resultados' : 'Continuar con las capacidades') : 'Confirmar mis respuestas')+'</button></div></div>'+
   '</section>';
 }
@@ -2066,14 +2067,14 @@ function viewInicio(){
     '<div class="hero-head">'+
       '<h1>El CIO del Futuro</h1>'+
       '<p class="hero-sub">Una visión compartida sobre cómo será el CIO en el 2032, construida con las valoraciones de expertos.</p>'+
-      '<p class="hero-body">Vas a recorrer siete fuerzas de cambio, formadas por 19 evidencias, que pueden transformar el rol del CIO de aquí a 2032: una fuerza por pantalla, valorando el impacto y la certidumbre de cada evidencia. Podrás consultar las noticias que la respaldan y marcar con una estrella las evidencias que te parezcan especialmente relevantes. También elegirás las capacidades que, en tu opinión, necesitará el CIO del futuro. Tus valoraciones se sumarán a las de otros expertos para construir juntos la visión sobre el CIO de 2032.</p>'+
+      '<p class="hero-body">Vas a recorrer siete ámbitos de transformación, formados por 19 fuerzas de cambio, que pueden transformar el rol del CIO de aquí a 2032: un ámbito por pantalla, valorando el impacto y la certidumbre de cada fuerza de cambio. Podrás consultar las evidencias que la respaldan y marcar con una estrella las fuerzas de cambio que te parezcan especialmente relevantes. También elegirás las capacidades que, en tu opinión, necesitará el CIO del futuro. Tus valoraciones se sumarán a las de otros expertos para construir juntos la visión sobre el CIO de 2032.</p>'+
     '</div>'+
     '<figure class="hero-viz hero-fig" data-focus="">'+heroSvg()+'</figure>'+
     '<div class="hero-access">'+
       '<h2 class="cta-h">Acceso al cuestionario: lo que conviene saber antes de empezar</h2>'+
       '<div class="facts">'+
         '<p><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="8"/><path d="M10 5.5V10l3 2"/></svg><span>Tiempo estimado: '+ESTIMATE+'. Puedes pausar el cuestionario y retomarlo cuando quieras, desde el mismo punto en el que lo dejaste.</span></p>'+
-        '<p><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.5l4 4 8-9"/></svg><span>'+(has? 'Llevas '+p.done+' de '+p.total+' pasos. ' : '')+'Tu progreso se guarda solo, sin que tengas que hacer nada, y podrás volver a cualquier fuerza de cambio para cambiar tus valoraciones cuando quieras.</span></p>'+
+        '<p><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.5l4 4 8-9"/></svg><span>'+(has? 'Llevas '+p.done+' de '+p.total+' pasos. ' : '')+'Tu progreso se guarda solo, sin que tengas que hacer nada, y podrás volver a cualquier ámbito de transformación para cambiar tus valoraciones cuando quieras.</span></p>'+
         '<p><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10s2.5-5.5 7-5.5S17 10 17 10s-2.5 5.5-7 5.5S3 10 3 10z"/><circle cx="10" cy="10" r="2.2"/></svg><span>Te pediremos tu nombre y apellidos. Solo el equipo de innovación verá tus respuestas, asociadas a tu nombre y a un identificador de participante. El resto de participantes no verá lo que hayas respondido.</span></p>'+
       '</div>'+
       '<div class="hero-cta"><button class="btn btn-primary btn-lg" data-action="'+(has? 'continue' : 'start')+'">Acceder al cuestionario</button></div>'+
@@ -2087,15 +2088,15 @@ function tileHtml(n){
   if(n==="f"){
     done=forcesDone(state); total=FORCES.length; segs=total;
     var ec=evCount(state), et=EV_IDS.length;
-    status = ec===0? "Sin empezar" : (ec<et? '<b>'+ec+' de '+et+'</b> evidencias evaluadas' : '<b>Todas las evidencias evaluadas</b>');
+    status = ec===0? "Sin empezar" : (ec<et? '<b>'+ec+' de '+et+'</b> fuerzas de cambio evaluadas' : '<b>Todas las fuerzas de cambio evaluadas</b>');
     if(ec===et){
       var fn=state.fav.length;
-      extra = '<a class="tile-extra" href="#resumen"><span>'+(fn? '★ '+fn+' evidencia'+(fn===1?'':'s')+' favorita'+(fn===1?'':'s') : 'Sin evidencias favoritas (opcional)')+'</span><span>'+(state.fzOk? 'Ver resumen' : 'Revisar y confirmar')+'</span></a>';
+      extra = '<a class="tile-extra" href="#resumen"><span>'+(fn? '★ '+fn+' fuerza de cambio'+(fn===1?'':'s')+' favorita'+(fn===1?'':'s') : 'Sin fuerzas de cambio favoritas (opcional)')+'</span><span>'+(state.fzOk? 'Ver resumen' : 'Revisar y confirmar')+'</span></a>';
     }
     return '<article class="tile t1">'+
       '<a class="tile-link" href="#fuerzas">'+
         '<div class="art">'+art(1)+'</div>'+
-        '<div class="tile-body"><div><h2>Fuerzas de cambio</h2><p class="tile-meta">7 fuerzas · 19 evidencias asociadas</p><p class="tile-meta">'+status+'</p></div>'+ringSeg(segs, done)+'</div>'+
+        '<div class="tile-body"><div><h2>Ámbitos de transformación</h2><p class="tile-meta">7 ámbitos · 19 fuerzas de cambio asociadas</p><p class="tile-meta">'+status+'</p></div>'+ringSeg(segs, done)+'</div>'+
       '</a>'+extra+'</article>';
   }
   done=capCount(state); total=Math.max(done,1); segs=Math.min(Math.max(done,1),6);
@@ -2109,9 +2110,9 @@ function tileHtml(n){
 function viewMapa(){
   var p=progress(state), comp=isComplete(state);
   return '<section class="wrap page">'+
-    '<header class="page-head wide"><h1>7 fuerzas de cambio a explorar y valorar</h1><p class="lead map-sub"><span><b>Primero</b>, puntúa el impacto y la certidumbre de cada evidencia.</span><span><b>Segundo</b>, marca con una estrella las evidencias que consideres especialmente relevantes (opcional).</span></p></header>'+
+    '<header class="page-head wide"><h1 class="h-wrap">7 ámbitos de transformación a explorar y valorar</h1><p class="lead map-sub"><span><b>Primero</b>, puntúa el impacto y la certidumbre de cada fuerza de cambio.</span><span><b>Segundo</b>, marca con una estrella las fuerzas de cambio que consideres especialmente relevantes (opcional).</span></p></header>'+
     '<div class="tiles three fz-tiles">'+tileHtml("f")+'</div>'+
-    '<div class="fprog fz-chips" role="group" aria-label="Evidencias evaluadas en cada una de las siete fuerzas de cambio">'+FORCES.map(function(f){ return fchipHtml(f,"map"); }).join("")+'</div>'+
+    '<div class="fprog fz-chips" role="group" aria-label="Fuerzas de cambio evaluadas en cada uno de los siete ámbitos de transformación">'+FORCES.map(function(f){ return fchipHtml(f,"map"); }).join("")+'</div>'+
     '<header class="page-head wide cap-head"><h1>Capacidades y liderazgo a explorar y valorar</h1><p class="lead map-sub"><span><b>Elige</b> las capacidades que necesitará el CIO del futuro.</span></p></header>'+
     '<div class="tiles three fz-tiles">'+tileHtml(4)+'</div>'+
     '<div class="map-foot"><p>'+(comp? 'Has completado todos los pasos. Revisa tu visión y finaliza cuando quieras.' : 'Llevas '+p.done+' de '+p.total+' pasos. Puedes ver cómo va tu visión en cualquier momento.')+'</p><a class="btn '+(comp?'btn-primary':'')+'" href="#vision">Ver resultados</a></div>'+
@@ -2122,19 +2123,19 @@ var OWN_EX="Por ejemplo: el CIO como socio de negocio en datos";
 function ownTrendsHtml(){
   var n=1, list=state.own[n]||[], full=list.length>=OWN_N; ui.trCustom=ui.trCustom||{};
   var cards=list.map(function(o,i){
-    return '<article class="own-card"><header><div><span class="oc-tag">Evidencia propuesta por ti</span><h3>'+esc(o.t)+'</h3></div><button type="button" class="btn btn-text" data-action="own-del" data-n="'+n+'" data-i="'+i+'">Quitar</button></header>'+
+    return '<article class="own-card"><header><div><span class="oc-tag">Fuerza de cambio propuesta por ti</span><h3>'+esc(o.t)+'</h3></div><button type="button" class="btn btn-text" data-action="own-del" data-n="'+n+'" data-i="'+i+'">Quitar</button></header>'+
       '<label class="cm-l" for="ocm-'+n+'-'+i+'">Comentarios<span class="soft">Opcional</span></label><textarea class="cm" id="ocm-'+n+'-'+i+'" rows="3" maxlength="800" data-input="own-comment" data-n="'+n+'" data-i="'+i+'" data-key="ocm-'+n+'-'+i+'" placeholder="Explica por qué crees que es relevante para el CIO de 2032.">'+esc(o.m||"")+'</textarea></article>';
   }).join("");
-  return '<section class="own-trends fz-own t1"><div class="own-box"><label for="trOwn'+n+'"><b>¿Falta alguna evidencia?</b> <span>Opcional</span></label>'+
-    '<p>Si crees que al CIO de 2032 le impactará otra evidencia que no aparece en estas fuerzas de cambio, escríbela. Puedes añadir todas las que quieras. Se recogen como propuesta y no se votan.</p>'+
+  return '<section class="own-trends fz-own t1"><div class="own-box"><label for="trOwn'+n+'"><b>¿Falta alguna fuerza de cambio?</b> <span>Opcional</span></label>'+
+    '<p>Si crees que al CIO de 2032 le impactará otra fuerza de cambio que no aparece en estos ámbitos de transformación, escríbela. Puedes añadir todas las que quieras. Se recogen como propuesta y no se votan.</p>'+
     '<div class="own-row"><input id="trOwn'+n+'" type="text" maxlength="'+CUSTOM_MAX+'" data-input="tr-custom" data-n="'+n+'" data-key="trOwn'+n+'" autocomplete="off" placeholder="'+esc(OWN_EX)+'" value="'+esc(ui.trCustom[n]||"")+'"'+(full?' disabled':'')+'>'+
     '<button type="button" class="btn" data-action="own-add" data-n="'+n+'"'+(full?' disabled':'')+'>Añadir</button></div></div>'+cards+'</section>';
 }
 function addOwnTrend(n){
   n=1; ui.trCustom=ui.trCustom||{}; var t=String(ui.trCustom[n]||"").replace(/\s+/g," ").trim().slice(0,CUSTOM_MAX);
   if(!t) return; var a=state.own[n];
-  if(a.length>=OWN_N){ toast("Has llegado al máximo de evidencias propuestas."); return; }
-  if(a.some(function(x){ return x.t.toLowerCase()===t.toLowerCase(); })){ toast("Ya has añadido esa evidencia."); return; }
+  if(a.length>=OWN_N){ toast("Has llegado al máximo de fuerzas de cambio propuestas."); return; }
+  if(a.some(function(x){ return x.t.toLowerCase()===t.toLowerCase(); })){ toast("Ya has añadido esa fuerza de cambio."); return; }
   a.push({t:t}); ui.trCustom[n]=""; touch(); render({keep:true});
   var inp=$("#trOwn"+n); if(inp) inp.focus();
 }
@@ -2219,21 +2220,21 @@ function viewCapacidades(){
 /* Visión */
 function viewVision(){
   var st=state;
-  var key='<div class="vkey"><b>Impacto</b><span><svg viewBox="-12 -12 24 24" aria-hidden="true"><circle r="10" fill="var(--ink-2)"/></svg>Mucho</span><span><svg viewBox="-12 -12 24 24" aria-hidden="true"><circle r="7.5" fill="var(--ink-2)"/></svg>Bastante</span><span><svg viewBox="-12 -12 24 24" aria-hidden="true"><circle r="5.5" fill="var(--ink-2)"/></svg>Poco</span><span><svg viewBox="-12 -12 24 24" aria-hidden="true"><circle r="3.5" fill="var(--ink-2)"/></svg>Nada</span><span><svg viewBox="-12 -12 24 24" aria-hidden="true"><circle r="5" fill="var(--ink-2)"/><circle r="9" fill="none" stroke="var(--fav)" stroke-width="2"/></svg>Evidencia favorita</span></div>'+
+  var key='<div class="vkey"><b>Impacto</b><span><svg viewBox="-12 -12 24 24" aria-hidden="true"><circle r="10" fill="var(--ink-2)"/></svg>Mucho</span><span><svg viewBox="-12 -12 24 24" aria-hidden="true"><circle r="7.5" fill="var(--ink-2)"/></svg>Bastante</span><span><svg viewBox="-12 -12 24 24" aria-hidden="true"><circle r="5.5" fill="var(--ink-2)"/></svg>Poco</span><span><svg viewBox="-12 -12 24 24" aria-hidden="true"><circle r="3.5" fill="var(--ink-2)"/></svg>Nada</span><span><svg viewBox="-12 -12 24 24" aria-hidden="true"><circle r="5" fill="var(--ink-2)"/><circle r="9" fill="none" stroke="var(--fav)" stroke-width="2"/></svg>Fuerza de cambio favorita</span></div>'+
     '<div class="vkey vkey2"><b>Certeza</b><span><svg viewBox="-12 -12 24 24" aria-hidden="true"><circle r="8" fill="var(--ink-2)"/></svg>Alta</span><span><svg viewBox="-12 -12 24 24" aria-hidden="true"><circle r="8" fill="var(--ink-2)" fill-opacity=".62" stroke="var(--ink-2)" stroke-width="2"/></svg>Medio-alta</span><span><svg viewBox="-12 -12 24 24" aria-hidden="true"><circle r="8" fill="var(--ink-2)" fill-opacity=".28" stroke="var(--ink-2)" stroke-width="2"/></svg>Medio-baja</span><span><svg viewBox="-12 -12 24 24" aria-hidden="true"><circle r="8" fill="none" stroke="var(--ink-2)" stroke-width="2.2" stroke-dasharray="4 3"/></svg>Baja</span></div>';
-  return '<section class="wrap page"><header class="page-head"><h1>Tu visión del CIO 2032</h1><p class="lead">Pasa el ratón por cada punto, o tócalo, para ver su detalle: tu valoración de cada evidencia, el resultado ponderado y tus comentarios. Cada punto es una evidencia y el color indica a qué fuerza de cambio pertenece; las favoritas llevan un anillo y una estrella.</p></header>'+
+  return '<section class="wrap page"><header class="page-head"><h1>Tu visión del CIO 2032</h1><p class="lead">Pasa el ratón por cada punto, o tócalo, para ver su detalle: tu valoración de cada fuerza de cambio, el resultado ponderado y tus comentarios. Cada punto es una fuerza de cambio y el color indica a qué ámbito de transformación pertenece; las favoritas llevan un anillo y una estrella.</p></header>'+
     '<div class="vgrid"><figure class="vis-fig">'+visionSvg()+'<div class="vtip" id="vtip" hidden role="status" aria-live="polite"></div>'+key+'</figure></div>'+
     '</section>';
 }
 function vtipHtml(id){
   var f=fOf(id); if(!f) return "";
   var lv=lvl(state.ratings[id]), kc=cert(state.certainty[id]), fav=isFav(state,id), cm=state.comments[id];
-  return '<h3>'+esc("Evidencia "+id+" · "+TITLES[id])+'</h3>'+
+  return '<h3>'+esc("Fuerza de cambio "+DID(id)+" · "+TITLES[id])+'</h3>'+
     '<dl><div><dt>Impacto</dt><dd>'+(lv? esc(lv.label) : "Sin valorar")+'</dd></div><div><dt>Certeza</dt><dd>'+(kc? esc(kc.label) : "Sin valorar")+'</dd></div><div><dt>Valoración ponderada</dt><dd>'+wfmt(wscore(state.ratings[id], state.certainty[id]))+'</dd></div></dl>'+
-    '<p class="vt-tr">Fuerza de cambio: '+esc(f.id+" · "+f.name)+'</p>'+
-    (fav? '<p class="vt-pr">★ Una de tus evidencias favoritas.</p>' : '')+
+    '<p class="vt-tr">Ámbito de transformación: '+esc(DID(f.id)+" · "+f.name)+'</p>'+
+    (fav? '<p class="vt-pr">★ Una de tus fuerzas de cambio favoritas.</p>' : '')+
     (cm? '<blockquote>'+esc(cm)+'</blockquote>' : '')+
-    '<p><a href="#fuerza-'+f.n+'">Revisar esta evidencia</a></p>';
+    '<p><a href="#fuerza-'+f.n+'">Revisar esta fuerza de cambio</a></p>';
 }
 var vtipT=null;
 function showVTip(id, node){
@@ -2348,7 +2349,7 @@ function csvBuild(rows, sep){ return "﻿"+rows.map(function(r){ return r.map(fu
 function scatterSvg(rows){
   var W=640,H=440,L=58,Rr=22,Tt=22,B=52, pw=W-L-Rr, ph=H-Tt-B;
   function X(m){ return L+(m-1)/3*pw; } function Y(sd){ return Tt+(1-Math.min(sd,1.5)/1.5)*ph; }
-  var s='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Mapa de consenso: impacto percibido frente a desacuerdo por evidencia">';
+  var s='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Mapa de consenso: impacto percibido frente a desacuerdo por fuerza de cambio">';
   s+='<rect x="'+L+'" y="'+Tt+'" width="'+pw+'" height="'+ph+'" fill="none" stroke="var(--line)"/>';
   s+='<line x1="'+X(HI)+'" y1="'+Tt+'" x2="'+X(HI)+'" y2="'+(Tt+ph)+'" stroke="var(--line-strong)" stroke-dasharray="3 5"/><line x1="'+L+'" y1="'+Y(SD_DIV)+'" x2="'+(L+pw)+'" y2="'+Y(SD_DIV)+'" stroke="var(--line-strong)" stroke-dasharray="3 5"/>';
   s+='<text x="'+(L+pw-8)+'" y="'+(Tt+18)+'" text-anchor="end">Alto impacto, opiniones divididas</text><text x="'+(L+pw-8)+'" y="'+(Tt+ph-10)+'" text-anchor="end">Alto impacto, consenso</text><text x="'+(L+8)+'" y="'+(Tt+18)+'">Bajo impacto, opiniones divididas</text><text x="'+(L+8)+'" y="'+(Tt+ph-10)+'">Bajo impacto, consenso</text>';
@@ -2359,8 +2360,8 @@ function scatterSvg(rows){
     s+='<g class="dt f'+r.t+'" data-dot="'+r.id+'" tabindex="0" role="img" aria-label="'+esc(TITLES[r.id])+': impacto '+r.mean.toFixed(2)+', desacuerdo '+r.sd.toFixed(2)+', favoritas '+r.fav+'"><circle cx="'+f1(x)+'" cy="'+f1(y)+'" r="16" fill="transparent"/><circle class="dc" cx="'+f1(x)+'" cy="'+f1(y)+'" r="8" fill="color-mix(in srgb,var(--c) 35%,var(--surface))" stroke="var(--c)" stroke-width="2.4"/>'+(r.fav>0? '<path class="favmk" d="'+STAR_D+'" transform="translate('+f1(x+4)+' '+f1(y-17)+') scale(.6)"/>' : '')+'</g>'; });
   return s+'</svg>';
 }
-function tg(n){ return '<span class="tg f'+n+'" title="'+esc(FORCES[n-1].name)+'">F'+n+'</span>'; }
-function tname(id){ return '<span class="tid">'+esc(id)+'</span> '+esc(TITLES[id]); }
+function tg(n){ return '<span class="tg f'+n+'" title="'+esc(FORCES[n-1].name)+'">A'+n+'</span>'; }
+function tname(id){ return '<span class="tid">'+esc(DID(id))+'</span> '+esc(TITLES[id]); }
 function rankList(list, fmt){
   if(!list.length) return '<p class="note">Sin datos suficientes todavía.</p>';
   return '<ol class="rank">'+list.map(function(r){ return '<li class="f'+r.t+'"><span>'+tname(r.id)+'</span><em>'+fmt(r)+'</em></li>'; }).join("")+'</ol>';
@@ -2381,16 +2382,16 @@ function tabResumen(C){
     '<div class="kpi"><b>'+k.done+'</b><span>Han completado la experiencia</span></div>'+
     '<div class="kpi"><b>'+k.pend+'</b><span>Con respuestas pendientes</span></div>'+
     '<div class="kpi"><b>'+fmtPct(k.pct)+'</b><span>Finalización ('+k.done+' de '+k.reg+')</span></div>'+
-    '<div class="kpi"><b>'+k.votes+'</b><span>Valoraciones de evidencias registradas</span></div>'+
+    '<div class="kpi"><b>'+k.votes+'</b><span>Valoraciones de fuerzas de cambio registradas</span></div>'+
     '<div class="kpi"><b>'+k.coms+'</b><span>Comentarios recibidos</span></div></div>';
   var ok=C.rows.filter(function(r){return r.n>=MIN_N;});
   var topImp=ok.slice().sort(function(a,b){return b.mean-a.mean || b.p_alta-a.p_alta;}).slice(0,3);
   var topFav=C.rows.filter(function(r){return r.fav>0;}).sort(function(a,b){return b.fav-a.fav || (b.mean==null?-1:b.mean)-(a.mean==null?-1:a.mean);}).slice(0,3);
   var disc=C.rows.filter(function(r){return r.cat==="alto-dividido"||r.cat==="incertidumbre";});
   return kp+
-    '<p class="note">Un participante cuenta como «completado» cuando ha valorado el impacto y la certidumbre de las 19 evidencias, ha confirmado sus respuestas, ha confirmado su selección de macrocapacidades y ha pulsado «Finalizar». Marcar evidencias favoritas es opcional y no cuenta para la finalización. Los votos por fuerza de cambio y el Top 3 de versiones anteriores se conservan aparte y no entran en estas cifras.</p>'+
+    '<p class="note">Un participante cuenta como «completado» cuando ha valorado el impacto y la certidumbre de las 19 fuerzas de cambio, ha confirmado sus respuestas, ha confirmado su selección de macrocapacidades y ha pulsado «Finalizar». Marcar fuerzas de cambio favoritas es opcional y no cuenta para la finalización. Los votos por ámbito de transformación y el Top 3 de versiones anteriores se conservan aparte y no entran en estas cifras.</p>'+
     '<div class="two three">'+
-      '<div class="blk"><h3>Mayor impacto percibido</h3>'+rankList(topImp,function(r){return fmtNum(r.mean)+" / 4";})+'<p class="note">Media de 1 a 4 sobre valoraciones con criterio. Solo evidencias con al menos '+MIN_N+' valoraciones con criterio.</p></div>'+
+      '<div class="blk"><h3>Mayor impacto percibido</h3>'+rankList(topImp,function(r){return fmtNum(r.mean)+" / 4";})+'<p class="note">Media de 1 a 4 sobre valoraciones con criterio. Solo fuerzas de cambio con al menos '+MIN_N+' valoraciones con criterio.</p></div>'+
       '<div class="blk"><h3>Más marcadas como favoritas</h3>'+rankList(topFav,function(r){return '★ '+r.fav+' de '+r.favBase;})+'<p class="note">Participantes que la han marcado con una estrella. No es lo mismo que el impacto ni la certidumbre.</p></div>'+
       '<div class="blk"><h3>Merecen discusión</h3>'+rankList(disc,function(r){return r.cat==="incertidumbre"? "incertidumbre" : "divididas";})+'<p class="note">Alto impacto con opiniones divididas, o con mucha incertidumbre. Detalle en «Consenso».</p></div>'+
     '</div>';
@@ -2411,29 +2412,29 @@ function tabTendencias(C){
   } else {
     FORCES.forEach(function(f){
       var rs=rows.filter(function(r){ return r.fid===f.id; }); if(!rs.length) return;
-      body+='<tr class="grp f'+f.n+'"><th colspan="7">'+f.id+' · '+esc(f.name)+'</th></tr>'+rs.map(function(r){ return rowHtml(r,false); }).join("");
+      body+='<tr class="grp f'+f.n+'"><th colspan="7">'+DID(f.id)+' · '+esc(f.name)+'</th></tr>'+rs.map(function(r){ return rowHtml(r,false); }).join("");
     });
   }
   return '<div class="fbar">'+
-      '<div class="fg"><span>Fuerza de cambio</span>'+segBtns("adm-fz",fz,[["","Todas"]].concat(FORCES.map(function(f){ return [f.id,f.id]; })))+'</div>'+
-      '<div class="fg"><span>Orden</span>'+segBtns("adm-ord",ord,[["grp","Por fuerza"],["imp","Por impacto"]])+'</div></div>'+
-    '<p class="note">Cada evidencia recibe una valoración de impacto y una de certidumbre por participante; no se calcula a partir de la fuerza de cambio. Impacto y certidumbre medios en escala de 1 a 4 sobre valoraciones con criterio. La distribución muestra los votos de impacto (de «Mucho» a «Nada»). Las favoritas (★) se muestran aparte: indican popularidad, no impacto ni certidumbre. El porcentaje de favoritas se calcula sobre los '+C.favBase+' participantes que han valorado o marcado al menos una evidencia.</p>'+
-    '<div class="tscroll"><table class="dtab"><thead><tr><th>Evidencia</th><th class="num" title="Participantes que han valorado el impacto">n</th><th class="num">Impacto medio (1-4)</th><th class="num" title="Media de 1 a 4 sobre quienes indicaron certidumbre">Certidumbre media (1-4)</th><th>Distribución de impacto</th><th class="num">★ Favoritas</th><th class="num">% favoritas</th></tr></thead><tbody>'+
-    (body || '<tr><td colspan="7" class="note">Ninguna evidencia cumple estos filtros.</td></tr>')+'</tbody></table></div>';
+      '<div class="fg"><span>Ámbito de transformación</span>'+segBtns("adm-fz",fz,[["","Todos"]].concat(FORCES.map(function(f){ return [f.id,DID(f.id)]; })))+'</div>'+
+      '<div class="fg"><span>Orden</span>'+segBtns("adm-ord",ord,[["grp","Por ámbito"],["imp","Por impacto"]])+'</div></div>'+
+    '<p class="note">Cada fuerza de cambio recibe una valoración de impacto y una de certidumbre por participante; no se calcula a partir del ámbito de transformación. Impacto y certidumbre medios en escala de 1 a 4 sobre valoraciones con criterio. La distribución muestra los votos de impacto (de «Mucho» a «Nada»). Las favoritas (★) se muestran aparte: indican popularidad, no impacto ni certidumbre. El porcentaje de favoritas se calcula sobre los '+C.favBase+' participantes que han valorado o marcado al menos una fuerza de cambio.</p>'+
+    '<div class="tscroll"><table class="dtab"><thead><tr><th>Fuerza de cambio</th><th class="num" title="Participantes que han valorado el impacto">n</th><th class="num">Impacto medio (1-4)</th><th class="num" title="Media de 1 a 4 sobre quienes indicaron certidumbre">Certidumbre media (1-4)</th><th>Distribución de impacto</th><th class="num">★ Favoritas</th><th class="num">% favoritas</th></tr></thead><tbody>'+
+    (body || '<tr><td colspan="7" class="note">Ninguna fuerza de cambio cumple estos filtros.</td></tr>')+'</tbody></table></div>';
 }
 function tabPriorizacion(C){
   var rows=C.rows.slice().sort(function(a,b){ return b.fav-a.fav || (b.mean==null?-1:b.mean)-(a.mean==null?-1:a.mean) || EV_IDS.indexOf(a.id)-EV_IDS.indexOf(b.id); });
   var base=C.favBase, mx=Math.max.apply(null, rows.map(function(r){return r.fav;}).concat([1])), any=rows.some(function(r){ return r.fav>0; });
   var chart=(base && any)? '<div class="cbars">'+rows.map(function(r){
     return '<div class="cb2 fav f'+r.t+'"><div class="dl">'+tname(r.id)+' '+tg(r.t)+'</div><div class="tr"><i style="--w:'+(r.fav*100/mx)+'%"></i></div><em>★ '+r.fav+' de '+base+' ('+fmtPct(r.favPct)+')</em></div>';
-  }).join("")+'</div>' : '<p class="note">Todavía nadie ha marcado evidencias como favoritas.</p>';
+  }).join("")+'</div>' : '<p class="note">Todavía nadie ha marcado fuerzas de cambio como favoritas.</p>';
   var byF=FORCES.map(function(f){
     var rs=C.rows.filter(function(r){ return r.fid===f.id; }), sum=rs.reduce(function(s,r){ return s+r.fav; },0), withFav=rs.filter(function(r){ return r.fav>0; }).length;
-    return '<li class="f'+f.n+'"><span><b>'+f.id+'</b> '+esc(f.name)+'</span><em>★ '+sum+' · '+withFav+' de '+rs.length+' evidencias con alguna</em></li>';
+    return '<li class="f'+f.n+'"><span><b>'+DID(f.id)+'</b> '+esc(f.name)+'</span><em>★ '+sum+' · '+withFav+' de '+rs.length+' fuerzas de cambio con alguna</em></li>';
   }).join("");
-  return '<p class="note">Cada participante puede marcar tantas evidencias favoritas como quiera, o ninguna. La popularidad de una evidencia no tiene por qué coincidir con su impacto o su certidumbre: por eso se muestran por separado y no se combinan en una puntuación.</p>'+
-    '<div class="blk"><h2>Evidencias comparadas por favoritas recibidas</h2><p class="sub">Número de participantes que han marcado cada evidencia con una estrella. Base: <b>'+base+'</b> participante'+(base===1?'':'s')+' que han valorado o marcado al menos una evidencia.</p>'+chart+'</div>'+
-    '<div class="blk"><h2>Favoritas por fuerza de cambio</h2><p class="sub">Suma de estrellas recibidas por las evidencias de cada fuerza. Las fuerzas se usan solo para agrupar.</p><ol class="rank fz-rank">'+byF+'</ol></div>';
+  return '<p class="note">Cada participante puede marcar tantas fuerzas de cambio favoritas como quiera, o ninguna. La popularidad de una fuerza de cambio no tiene por qué coincidir con su impacto o su certidumbre: por eso se muestran por separado y no se combinan en una puntuación.</p>'+
+    '<div class="blk"><h2>Fuerzas de cambio comparadas por favoritas recibidas</h2><p class="sub">Número de participantes que han marcado cada fuerza de cambio con una estrella. Base: <b>'+base+'</b> participante'+(base===1?'':'s')+' que han valorado o marcado al menos una fuerza de cambio.</p>'+chart+'</div>'+
+    '<div class="blk"><h2>Favoritas por ámbito de transformación</h2><p class="sub">Suma de estrellas recibidas por las fuerzas de cambio de cada ámbito. Los ámbitos se usan solo para agrupar.</p><ol class="rank fz-rank">'+byF+'</ol></div>';
 }
 function tabConsenso(C){
   var groups=["alto-consenso","alto-dividido","limitado","incertidumbre","intermedio","insuficiente"];
@@ -2442,14 +2443,14 @@ function tabConsenso(C){
     return '<div class="cat c-'+g+'"><h3>'+esc(CATS[g])+' <span class="cnt">'+rs.length+'</span></h3>'+(rs.length? '<ul>'+rs.map(function(r){ return '<li>'+tname(r.id)+(r.mean!=null? ' <em>media '+fmtNum(r.mean)+(r.sd!=null? ', σ '+fmtNum(r.sd):'')+(r.total? ', sin info. '+fmtPct(r["p_sin-info"]):'')+'</em>' : '')+'</li>'; }).join("")+'</ul>' : '<p class="note">Ninguna.</p>')+'</div>';
   }).join("");
   var plotted=C.rows.filter(function(r){return r.mean!=null && r.n>=MIN_N;}).length;
-  return '<div class="blk"><h2>Mapa de consenso</h2><p class="sub">Cada punto es una evidencia (el color indica su fuerza de cambio): impacto percibido (eje horizontal) y desacuerdo entre participantes (eje vertical). Se dibujan las '+plotted+' evidencias con al menos '+MIN_N+' valoraciones con criterio.</p>'+
-      '<div class="scat">'+scatterSvg(C.rows)+'</div><p class="scap" id="scap" aria-live="polite">Pasa el cursor o el foco por un punto para ver la evidencia.</p></div>'+
+  return '<div class="blk"><h2>Mapa de consenso</h2><p class="sub">Cada punto es una fuerza de cambio (el color indica su ámbito de transformación): impacto percibido (eje horizontal) y desacuerdo entre participantes (eje vertical). Se dibujan las '+plotted+' fuerzas de cambio con al menos '+MIN_N+' valoraciones con criterio.</p>'+
+      '<div class="scat">'+scatterSvg(C.rows)+'</div><p class="scap" id="scap" aria-live="polite">Pasa el cursor o el foco por un punto para ver la fuerza de cambio.</p></div>'+
     '<div class="cats">'+cards+'</div>'+
     '<details class="meth" open><summary>Cómo se calcula</summary>'+
       '<ul>'+
       '<li><b>Impacto percibido</b> = media de las valoraciones con criterio, con «mucho» = 4, «bastante» = 3, «poco» = 2 y «nada» = 1. Las respuestas «No tengo suficiente información» no entran en la media.</li>'+
       '<li><b>Desacuerdo</b> = desviación típica de esas mismas valoraciones (σ). Va de 0 (todos opinan igual) a 1,5 (mitad «nada», mitad «mucho»). Consenso: σ ≤ '+fmtNum(SD_DIV,1)+'. Opiniones divididas: σ &gt; '+fmtNum(SD_DIV,1)+'.</li>'+
-      '<li><b>incertidumbre</b> = respuestas «sin información» sobre el total de respuestas de la evidencia. Elevada: ≥ '+Math.round(UNC*100)+' %.</li>'+
+      '<li><b>incertidumbre</b> = respuestas «sin información» sobre el total de respuestas de la fuerza de cambio. Elevada: ≥ '+Math.round(UNC*100)+' %.</li>'+
       '<li><b>Categorías</b>, en este orden: menos de '+MIN_N+' respuestas → «pocos datos»; incertidumbre elevada → «elevada incertidumbre»; impacto ≥ '+fmtNum(HI,1)+' → «alto impacto» (con consenso o dividido según σ); impacto &lt; '+fmtNum(LO,1)+' → «impacto limitado»; el resto → «impacto intermedio».</li>'+
       '<li>Los umbrales son convenciones de lectura, no resultados estadísticos. Con pocas respuestas, σ es poco fiable: úsalo para decidir qué debatir, no para concluir.</li></ul></details>';
 }
@@ -2467,33 +2468,33 @@ function partDetail(p){
   var st=p.st, pg=p.pg, favs=EV_IDS.filter(function(id){ return isFav(st,id); });
   var caps=capCount(st)? st.caps.ids.map(function(id){ var c=CAPS.filter(function(x){return x.id===id;})[0]; return '<li>'+(c? esc(c.title):esc(id))+'</li>'; }).join("")+st.caps.custom.map(function(t){ return '<li><i class="note">Propia</i> '+esc(t)+'</li>'; }).join("") : '<li class="note">Sin selección</li>';
   var table=FORCES.map(function(f){
-    return '<tr class="grp f'+f.n+'"><th colspan="4">'+f.id+' · '+esc(f.name)+'</th></tr>'+f.trends.map(function(id){
+    return '<tr class="grp f'+f.n+'"><th colspan="4">'+DID(f.id)+' · '+esc(f.name)+'</th></tr>'+f.trends.map(function(id){
       var c=st.comments[id];
-      return '<tr class="f'+f.n+'"><th scope="row">'+tname(id)+(isFav(st,id)? ' <span class="star fvs" title="Evidencia favorita">★ Favorita</span>':'')+'</th><td>'+levelPill(st.ratings[id])+'</td><td>'+(cert(st.certainty[id])? '<span class="pill">'+esc(cert(st.certainty[id]).label)+'</span>' : '<span class="note">—</span>')+'</td><td class="cm">'+(c? esc(c) : '')+'</td></tr>';
+      return '<tr class="f'+f.n+'"><th scope="row">'+tname(id)+(isFav(st,id)? ' <span class="star fvs" title="Fuerza de cambio favorita">★ Favorita</span>':'')+'</th><td>'+levelPill(st.ratings[id])+'</td><td>'+(cert(st.certainty[id])? '<span class="pill">'+esc(cert(st.certainty[id]).label)+'</span>' : '<span class="note">—</span>')+'</td><td class="cm">'+(c? esc(c) : '')+'</td></tr>';
     }).join("");
   }).join("");
   return '<div class="pd"><div class="pd-head"><div><h3>'+esc(p.name)+'</h3><p class="note" style="margin:2px 0 0">Identificador '+esc(p.pid)+'</p></div><span class="pill st-'+(p.done?'done':'prog')+'">'+esc(p.status)+'</span></div>'+
-    '<div class="pg"><div class="tr"><i style="--w:'+(pg.done*100/pg.total)+'%"></i></div><em>'+pg.done+' de '+pg.total+' pasos · '+evCount(st)+' de '+EV_IDS.length+' evidencias evaluadas</em></div>'+
-    '<div class="two"><div><h4>Evidencias favoritas ('+favs.length+')</h4><ul class="plain">'+(favs.length? favs.map(function(id){ return '<li>'+tg(fOf(id).n)+' '+tname(id)+'</li>'; }).join("") : '<li><span class="note">Ninguna marcada (es opcional)</span></li>')+'</ul></div><div><h4>Macrocapacidades '+(st.caps.confirmed? 'confirmadas' : 'seleccionadas (sin confirmar)')+'</h4><ul class="plain">'+caps+'</ul></div></div>'+
-    '<h4>Valoración de las 19 evidencias y comentarios</h4><div class="tscroll"><table class="dtab pt"><thead><tr><th>Evidencia</th><th>Impacto</th><th>Certidumbre</th><th>Comentario</th></tr></thead><tbody>'+table+'</tbody></table></div></div>';
+    '<div class="pg"><div class="tr"><i style="--w:'+(pg.done*100/pg.total)+'%"></i></div><em>'+pg.done+' de '+pg.total+' pasos · '+evCount(st)+' de '+EV_IDS.length+' fuerzas de cambio evaluadas</em></div>'+
+    '<div class="two"><div><h4>Fuerzas de cambio favoritas ('+favs.length+')</h4><ul class="plain">'+(favs.length? favs.map(function(id){ return '<li>'+tg(fOf(id).n)+' '+tname(id)+'</li>'; }).join("") : '<li><span class="note">Ninguna marcada (es opcional)</span></li>')+'</ul></div><div><h4>Macrocapacidades '+(st.caps.confirmed? 'confirmadas' : 'seleccionadas (sin confirmar)')+'</h4><ul class="plain">'+caps+'</ul></div></div>'+
+    '<h4>Valoración de las 19 fuerzas de cambio y comentarios</h4><div class="tscroll"><table class="dtab pt"><thead><tr><th>Fuerza de cambio</th><th>Impacto</th><th>Certidumbre</th><th>Comentario</th></tr></thead><tbody>'+table+'</tbody></table></div></div>';
 }
 function partMatrix(all){
   if(!all.length) return '<p class="note">No hay participantes.</p>';
-  var head='<tr><th class="corner">Evidencia</th>'+all.map(function(p){ return '<th class="vh" title="'+esc(p.name)+'"><span>'+esc(p.pid)+'</span></th>'; }).join("")+'</tr>';
+  var head='<tr><th class="corner">Fuerza de cambio</th>'+all.map(function(p){ return '<th class="vh" title="'+esc(p.name)+'"><span>'+esc(p.pid)+'</span></th>'; }).join("")+'</tr>';
   var body=FORCES.map(function(f){
-    return '<tr class="grp f'+f.n+'"><th colspan="'+(all.length+1)+'">'+f.id+' · '+esc(f.name)+'</th></tr>'+f.trends.map(function(id){
+    return '<tr class="grp f'+f.n+'"><th colspan="'+(all.length+1)+'">'+DID(f.id)+' · '+esc(f.name)+'</th></tr>'+f.trends.map(function(id){
       return '<tr><th scope="row">'+tname(id)+'</th>'+all.map(function(p){
         var l=p.st.ratings[id], star=isFav(p.st,id);
         return '<td class="mc lv-'+(l||"none")+'" title="'+esc(p.name+': '+(l? lvl(l).label : 'sin responder')+(star? ' (favorita)':''))+'"><span aria-hidden="true">'+(l? GLYPH[l] : '·')+(star? '★':'')+'</span><span class="sr">'+esc(p.name+': '+(l? lvl(l).label : 'sin responder')+(star? ', favorita':''))+'</span></td>';
       }).join("")+'</tr>';
     }).join("");
   }).join("");
-  return '<div class="mkey"><span><i class="lv-alta"></i>Mucho (M)</span><span><i class="lv-moderada"></i>Bastante (B)</span><span><i class="lv-limitada"></i>Poco (P)</span><span><i class="lv-nula"></i>Nada (N)</span><span><i class="lv-none"></i>Sin responder</span><span>★ evidencia favorita</span></div>'+
+  return '<div class="mkey"><span><i class="lv-alta"></i>Mucho (M)</span><span><i class="lv-moderada"></i>Bastante (B)</span><span><i class="lv-limitada"></i>Poco (P)</span><span><i class="lv-nula"></i>Nada (N)</span><span><i class="lv-none"></i>Sin responder</span><span>★ fuerza de cambio favorita</span></div>'+
     '<div class="tscroll mx"><table class="matrix"><thead>'+head+'</thead><tbody>'+body+'</tbody></table></div>';
 }
 function tabParticipantes(C){
   var A=ui.adm, all=C.all;
-  var sub='<div class="fbar"><div class="fg"><span>Vista</span>'+segBtns("adm-psub",A.psub,[["ind","Individual"],["mat","Matriz evidencias × participantes"]])+'</div></div>';
+  var sub='<div class="fbar"><div class="fg"><span>Vista</span>'+segBtns("adm-psub",A.psub,[["ind","Individual"],["mat","Matriz fuerzas de cambio × participantes"]])+'</div></div>';
   if(!all.length) return sub+'<p class="note">Todavía no hay participantes registrados.</p>';
   if(A.psub==="mat") return sub+partMatrix(all);
   var key=selKey(all), cur=all.filter(function(p){return p.key===key;})[0];
@@ -2588,9 +2589,9 @@ function commentListHtml(C){
 }
 function tabComentarios(C){
   var A=ui.adm;
-  var tOpts='<option value="">Todas las evidencias</option>'+FORCES.map(function(f){ return '<optgroup label="'+esc(f.id+' · '+f.name)+'">'+f.trends.map(function(id){ return '<option value="'+id+'"'+(A.cT===id?' selected':'')+'>'+esc(id+' · '+TITLES[id])+'</option>'; }).join("")+'</optgroup>'; }).join("");
+  var tOpts='<option value="">Todas las fuerzas de cambio</option>'+FORCES.map(function(f){ return '<optgroup label="'+esc(DID(f.id)+' · '+f.name)+'">'+f.trends.map(function(id){ return '<option value="'+id+'"'+(A.cT===id?' selected':'')+'>'+esc(DID(id)+' · '+TITLES[id])+'</option>'; }).join("")+'</optgroup>'; }).join("");
   var pOpts='<option value="">Todos los participantes</option>'+C.all.map(function(p){ return '<option value="'+esc(p.key)+'"'+(A.cP===p.key?' selected':'')+'>'+esc(p.name+' ('+p.pid+')')+'</option>'; }).join("");
-  return '<div class="fbar"><label class="sr" for="cT">Evidencia</label><select id="cT" class="sel" data-change="cT" data-key="cT">'+tOpts+'</select>'+
+  return '<div class="fbar"><label class="sr" for="cT">Fuerza de cambio</label><select id="cT" class="sel" data-change="cT" data-key="cT">'+tOpts+'</select>'+
     '<label class="sr" for="cP">Participante</label><select id="cP" class="sel" data-change="cP" data-key="cP">'+pOpts+'</select></div>'+
     '<div><label class="sr" for="csearch">Buscar en los comentarios</label><input id="csearch" class="csearch" type="search" placeholder="Buscar texto en los comentarios" value="'+esc(A.cq)+'" data-input="csearch" data-key="csearch" autocomplete="off"></div>'+
     '<p class="note">Se muestran los comentarios tal como los escribió cada participante, sin resumir ni reinterpretar.</p>'+
@@ -2600,7 +2601,7 @@ function tabExportar(C){
   var all=admAll(), A=ui.adm, demo=admSrc()==="demo";
   var sel=A.xP; if(!all.some(function(p){return p.pid===sel;})) sel=all.length? all[0].pid : "";
   var opts=all.map(function(p){ return '<option value="'+esc(p.pid)+'"'+(sel===p.pid?' selected':'')+'>'+esc(fullName(p)+' ('+p.pid+')')+'</option>'; }).join("");
-  return '<div class="blk"><h2>Exportar resultados</h2><p class="sub">Cada archivo recoge la votación individual de las evidencias de un solo participante, incluidas las que ha marcado como favoritas, sin medias ni rankings. Elige a la persona y descarga su informe en PDF o su archivo de texto para importarlo en el módulo 04 · Future Scenarios Lab. Contienen nombre y apellidos: trátalos como información confidencial'+(demo? '. Los archivos de demostración llevan el prefijo DEMO_ficticio_':'')+'.</p>'+
+  return '<div class="blk"><h2>Exportar resultados</h2><p class="sub">Cada archivo recoge la votación individual de las fuerzas de cambio de un solo participante, incluidas las que ha marcado como favoritas, sin medias ni rankings. Elige a la persona y descarga su informe en PDF o su archivo de texto para importarlo en el módulo 04 · Future Scenarios Lab. Contienen nombre y apellidos: trátalos como información confidencial'+(demo? '. Los archivos de demostración llevan el prefijo DEMO_ficticio_':'')+'.</p>'+
     (all.length? '<div class="fg" style="margin:14px 0"><label for="xP"><span>Participante</span></label><select id="xP" class="sel" data-change="xP" data-key="xP">'+opts+'</select></div>'+exportButtons("adm")
       : '<p class="note">Todavía no hay participantes con respuestas que exportar.</p>')+
     '<p class="note">Para reunir a varios expertos, exporta a cada uno por separado e impórtalos uno tras otro en el módulo 04: allí se agregan y comparan.</p></div>';
@@ -2621,9 +2622,9 @@ function viewEquipo(){
   else if(A.loading) status='<div class="banner real"><span>'+(A.slow? "Las respuestas tardan en llegar. Puede que los datos que ves no estén al día." : "Cargando respuestas reales…")+'</span></div>';
   else status='<div class="banner real"><span><b>Respuestas reales.</b> Leídas del servidor y actualizadas cada minuto. Participantes registrados: '+all.length+'.</span></div>';
   var empty = !demo && !A.loading && !A.err && !all.length && A.tab!=="enlaces" ? '<p class="note">Todavía no hay participantes registrados. Cuando los socios abran la plataforma y se registren, aparecerán aquí.</p>' : '';
-  var tabs=[["mapa","Impacto × certidumbre"],["resumen","Resumen"],["tendencias","Evidencias"],["priorizacion","Favoritas"],["consenso","Consenso"],["capacidades","Capacidades"],["participantes","Participantes"],["comentarios","Comentarios"],["enlaces","Enlaces"],["exportar","Exportar"]];
+  var tabs=[["mapa","Impacto × certidumbre"],["resumen","Resumen"],["tendencias","Fuerzas de cambio"],["priorizacion","Favoritas"],["consenso","Consenso"],["capacidades","Capacidades"],["participantes","Participantes"],["comentarios","Comentarios"],["enlaces","Enlaces"],["exportar","Exportar"]];
   var content={mapa:tabMapa, resumen:tabResumen, tendencias:tabTendencias, priorizacion:tabPriorizacion, consenso:tabConsenso, capacidades:tabCapacidades, participantes:tabParticipantes, comentarios:tabComentarios, enlaces:tabEnlaces, exportar:tabExportar}[A.tab] || tabResumen;
-  return '<section class="wrap page adm"><header class="page-head"><div class="ph-row"><div><p class="eyebrow">Trend Lab · Solo administradores</p><h1>Trend Lab | Results Dashboard</h1><p class="lead">Cómo valoran los socios las 19 evidencias de las 7 fuerzas de cambio y cuáles marcan como favoritas. Esta vista muestra nombres y respuestas individuales.</p></div>'+
+  return '<section class="wrap page adm"><header class="page-head"><div class="ph-row"><div><p class="eyebrow">Trend Lab · Solo administradores</p><h1>Trend Lab | Results Dashboard</h1><p class="lead">Cómo valoran los socios las 19 fuerzas de cambio de los 7 ámbitos de transformación y cuáles marcan como favoritas. Esta vista muestra nombres y respuestas individuales.</p></div>'+
       '<button type="button" class="btn btn-primary" data-action="adm-tab" data-v="exportar">Exportar resultados</button></div></header>'+
     status+
     '<div class="fbar"><div class="fg"><span>Datos</span><div class="seg"><button type="button" data-action="adm-source" data-v="real" aria-pressed="'+(!demo)+'"'+((store.db&&store.canEdit)?"":" disabled")+' title="'+((store.db&&store.canEdit)? "":"No hay almacenamiento compartido disponible")+'">Reales</button><button type="button" data-action="adm-source" data-v="demo" aria-pressed="'+demo+'">Demostración</button></div></div></div>'+
@@ -2678,12 +2679,12 @@ function icSvg(rows){
     pts.forEach(function(p){ p.x=Math.max(L+p.rad,Math.min(L+pw-p.rad,p.x)); p.y=Math.max(T+p.rad,Math.min(T+ph-p.rad,p.y)); });
     if(!moved) break; }
   pts.forEach(function(p){ var r=p.r, few=r.n<MIN_N;
-    s+='<g class="dt f'+r.t+'" data-idot="'+r.id+'" tabindex="0" role="img" aria-label="'+esc(TITLES[r.id]+': impacto '+fmtNum(r.mean)+', certidumbre '+fmtNum(r.cm)+', '+r.total+' votos')+'"><circle cx="'+f1(p.x)+'" cy="'+f1(p.y)+'" r="'+f1(p.rad+4)+'" fill="transparent"/><circle class="dc" cx="'+f1(p.x)+'" cy="'+f1(p.y)+'" r="'+f1(p.rad)+'" fill="color-mix(in srgb,var(--c) '+(few?15:42)+'%,var(--surface))" stroke="var(--c)" stroke-width="2.4"'+(few?' stroke-dasharray="4 3"':'')+'/><text class="dn" x="'+f1(p.x)+'" y="'+f1(p.y+4)+'" text-anchor="middle">'+esc(r.id)+'</text>'+(r.fav>0? '<path class="favmk" d="'+STAR_D+'" transform="translate('+f1(p.x+p.rad*0.55-7)+' '+f1(p.y-p.rad*0.9-7)+') scale(.7)"/>' : '')+'</g>'; });
+    s+='<g class="dt f'+r.t+'" data-idot="'+r.id+'" tabindex="0" role="img" aria-label="'+esc(TITLES[r.id]+': impacto '+fmtNum(r.mean)+', certidumbre '+fmtNum(r.cm)+', '+r.total+' votos')+'"><circle cx="'+f1(p.x)+'" cy="'+f1(p.y)+'" r="'+f1(p.rad+4)+'" fill="transparent"/><circle class="dc" cx="'+f1(p.x)+'" cy="'+f1(p.y)+'" r="'+f1(p.rad)+'" fill="color-mix(in srgb,var(--c) '+(few?15:42)+'%,var(--surface))" stroke="var(--c)" stroke-width="2.4"'+(few?' stroke-dasharray="4 3"':'')+'/><text class="dn" x="'+f1(p.x)+'" y="'+f1(p.y+4)+'" text-anchor="middle">'+esc(DID(r.id))+'</text>'+(r.fav>0? '<path class="favmk" d="'+STAR_D+'" transform="translate('+f1(p.x+p.rad*0.55-7)+' '+f1(p.y-p.rad*0.9-7)+') scale(.7)"/>' : '')+'</g>'; });
   return s+'</svg>';
 }
 function icCap(id){
   var r=calc(admAll()).rows.filter(function(x){return x.id===id;})[0]; if(!r) return "";
-  return 'Evidencia '+id+' · '+TITLES[id]+'. Impacto '+fmtNum(r.mean)+' ('+vImp(r)+'). Certidumbre '+fmtNum(r.cm)+' ('+vCert(r)+'). Favoritas: '+r.fav+(r.favBase? ' de '+r.favBase : '')+'.'+(r.n<MIN_N? ' Pocos votos: lectura provisional.':'');
+  return 'Fuerza de cambio '+DID(id)+' · '+TITLES[id]+'. Impacto '+fmtNum(r.mean)+' ('+vImp(r)+'). Certidumbre '+fmtNum(r.cm)+' ('+vCert(r)+'). Favoritas: '+r.fav+(r.favBase? ' de '+r.favBase : '')+'.'+(r.n<MIN_N? ' Pocos votos: lectura provisional.':'');
 }
 function icItem(r){
   return '<li class="f'+r.t+'"><div>'+tname(r.id)+' '+tg(r.t)+'</div><small>Impacto '+fmtNum(r.mean)+' · Certidumbre '+fmtNum(r.cm)+(r.fav? ' · ★ '+r.fav+' favorita'+(r.fav===1?'':'s') : '')+'</small><small>'+esc(votesTxt(r))+'</small></li>';
@@ -2692,17 +2693,17 @@ function tabMapa(C){
   var rows=C.rows, plotted=rows.filter(function(r){return r.quad;});
   var quads=["AA","AB","BA","BB"].map(function(q){
     var rs=plotted.filter(function(r){return r.quad===q;}).sort(icSort);
-    return '<div class="quad q-'+q+'"><h3>'+esc(QUAD[q].n)+' <span class="cnt">'+rs.length+'</span></h3><p class="note" style="margin:0 0 8px">'+esc(QUAD[q].d)+' · '+esc(QUAD[q].a)+'</p>'+(rs.length? '<ol class="qlist">'+rs.map(icItem).join("")+'</ol>' : '<p class="note">Ninguna evidencia.</p>')+'</div>';
+    return '<div class="quad q-'+q+'"><h3>'+esc(QUAD[q].n)+' <span class="cnt">'+rs.length+'</span></h3><p class="note" style="margin:0 0 8px">'+esc(QUAD[q].d)+' · '+esc(QUAD[q].a)+'</p>'+(rs.length? '<ol class="qlist">'+rs.map(icItem).join("")+'</ol>' : '<p class="note">Ninguna fuerza de cambio.</p>')+'</div>';
   }).join("");
   var noCert=rows.filter(function(r){return r.total>0 && !r.quad;});
   var none=rows.filter(function(r){return r.total===0;});
   var extra='';
   if(noCert.length) extra+='<div class="quad"><h3>Sin certidumbre indicada <span class="cnt">'+noCert.length+'</span></h3><ul class="plain">'+noCert.map(function(r){ return '<li>'+tname(r.id)+' <small class="note">('+r.total+' voto'+(r.total===1?'':'s')+' de impacto)</small></li>'; }).join("")+'</ul></div>';
   if(none.length) extra+='<div class="quad"><h3>Sin votos todavía <span class="cnt">'+none.length+'</span></h3><ul class="plain">'+none.map(function(r){ return '<li>'+tname(r.id)+'</li>'; }).join("")+'</ul></div>';
-  return '<div class="blk"><div class="ph-row"><div><h2>Mapa de impacto y certidumbre</h2><p class="sub">Cada círculo es una evidencia (el color indica su fuerza de cambio): más a la derecha, más impacto; más arriba, más certidumbre. El tamaño crece con el número de votos recibidos y el código del interior es el identificador T. Una estrella marca las evidencias con favoritas: indica popularidad y no cambia la posición. Círculos discontinuos: menos de '+MIN_N+' votos de impacto, lectura provisional.</p></div>'+
+  return '<div class="blk"><div class="ph-row"><div><h2>Mapa de impacto y certidumbre</h2><p class="sub">Cada círculo es una fuerza de cambio (el color indica su ámbito de transformación): más a la derecha, más impacto; más arriba, más certidumbre. El tamaño crece con el número de votos recibidos y el código del interior es el identificador F. Una estrella marca las fuerzas de cambio con favoritas: indica popularidad y no cambia la posición. Círculos discontinuos: menos de '+MIN_N+' votos de impacto, lectura provisional.</p></div>'+
       '</div>'+
     '<div class="scat">'+icSvg(rows)+'</div><p class="scap" id="scap" aria-live="polite">Pasa el cursor o el foco por un círculo para ver sus votos y favoritas.</p>'+
-    '<p class="note">Base: '+C.kpi.reg+' participantes registrados. Impacto y certidumbre son la media de los votos, de 1 a 4, y los ejes se cruzan a mitad de escala (2,5). Solo aparecen las '+plotted.length+' evidencias con voto de impacto y de certidumbre.</p></div>'+
+    '<p class="note">Base: '+C.kpi.reg+' participantes registrados. Impacto y certidumbre son la media de los votos, de 1 a 4, y los ejes se cruzan a mitad de escala (2,5). Solo aparecen las '+plotted.length+' fuerzas de cambio con voto de impacto y de certidumbre.</p></div>'+
     '<div class="quads">'+quads+'</div>'+(extra? '<div class="quads">'+extra+'</div>' : '');
 }
 
@@ -2733,18 +2734,18 @@ function resultsTxt(sub){
   var L=[], rows=indivRows(sub.st);
   function c(v){ return String(v).replace(/\|/g,"/").replace(/\s+/g," ").trim(); }
   var favs=rows.filter(function(r){ return r.fav; });
-  L.push("# Votación individual de evidencias — CIO 2032","");
+  L.push("# Votación individual de fuerzas de cambio — CIO 2032","");
   L.push("Participante: "+fullName(sub)+(sub.demo? " (DATOS DE DEMOSTRACIÓN)" : ""));
   if(sub.pid) L.push("Identificador: "+sub.pid);
-  L.push("Jerarquía: Fuerza de cambio → Evidencias → Noticias. Unidad de votación: evidencia (T1 a T20). Las fuerzas de cambio (F1 a F7) agrupan las evidencias y no se votan.");
-  L.push("Evidencias evaluadas: "+evCount(sub.st)+" de "+rows.length+". Evidencias favoritas: "+(favs.length? favs.length+" ("+favs.map(function(r){ return r.id; }).join(", ")+")" : "ninguna"));
+  L.push("Jerarquía: Ámbito de transformación → Fuerzas de cambio → Evidencias. Unidad de votación: fuerza de cambio (F1 a F20). Los ámbitos de transformación (A1 a A7) agrupan las fuerzas de cambio y no se votan.");
+  L.push("Fuerzas de cambio evaluadas: "+evCount(sub.st)+" de "+rows.length+". Fuerzas de cambio favoritas: "+(favs.length? favs.length+" ("+favs.map(function(r){ return DID(r.id); }).join(", ")+")" : "ninguna"));
   L.push("");
   L.push("| participante_id | fuerza_id | fuerza_de_cambio | evidencia_id | evidencia | impacto | certidumbre | favorita | comentario |");
   L.push("|-----------------|-----------|------------------|--------------|-----------|---------|-------------|----------|------------|");
-  rows.forEach(function(r){ L.push("| "+c(sub.pid||"")+" | "+r.fid+" | "+c(r.ftitle)+" | "+r.id+" | "+c(r.title)+" | "+r.imp+" | "+r.cert+" | "+(r.fav? "true" : "false")+" | "+c(r.comment)+" |"); });
+  rows.forEach(function(r){ L.push("| "+c(sub.pid||"")+" | "+DID(r.fid)+" | "+c(r.ftitle)+" | "+DID(r.id)+" | "+c(r.title)+" | "+r.imp+" | "+r.cert+" | "+(r.fav? "true" : "false")+" | "+c(r.comment)+" |"); });
   L.push("");
   var ownR=(sub.st.own&&sub.st.own[1]||[]).map(function(o){ return "| "+c(o.t)+" | "+c(o.m||"")+" |"; });
-  if(ownR.length){ L.push("## Evidencias propuestas por el participante (sin votación)",""); L.push("| Evidencia propuesta | Comentario |"); L.push("|---------------------|------------|"); ownR.forEach(function(x){ L.push(x); }); L.push(""); }
+  if(ownR.length){ L.push("## Fuerzas de cambio propuestas por el participante (sin votación)",""); L.push("| Fuerza de cambio propuesta | Comentario |"); L.push("|---------------------|------------|"); ownR.forEach(function(x){ L.push(x); }); L.push(""); }
   L.push("## Capacidades del CIO seleccionadas y añadidas","");
   var cs=sub.st.caps.ids.map(function(id){ return CAPS.filter(function(x){return x.id===id;})[0]; }).filter(Boolean), co=sub.st.caps.custom;
   if(cs.length||co.length){
@@ -2754,13 +2755,15 @@ function resultsTxt(sub){
   } else L.push("Sin respuesta: el participante no ha seleccionado ni añadido capacidades.");
   L.push("");
   L.push("## Notas del formato","");
-  L.push("Impacto: Nada, Poco, Bastante o Mucho. Certidumbre: Bajo, Medio-bajo, Medio-alto o Alto. «Sin respuesta» indica que el participante no ha valorado esa evidencia. favorita vale true en las evidencias que el participante ha marcado con una estrella y false en el resto; es opcional y sin límite, y no cuenta como voto de impacto ni de certidumbre. Cada evidencia tiene su propia valoración de impacto y de certidumbre, sin trasladar puntuaciones desde la fuerza de cambio. Respuestas individuales, sin medias ni agregados.");
+  L.push("Impacto: Nada, Poco, Bastante o Mucho. Certidumbre: Bajo, Medio-bajo, Medio-alto o Alto. «Sin respuesta» indica que el participante no ha valorado esa fuerza de cambio. favorita vale true en las fuerzas de cambio que el participante ha marcado con una estrella y false en el resto; es opcional y sin límite, y no cuenta como voto de impacto ni de certidumbre. Cada fuerza de cambio tiene su propia valoración de impacto y de certidumbre, sin trasladar puntuaciones desde el ámbito de transformación. Respuestas individuales, sin medias ni agregados.");
   L.push("");
-  L.push("## Cambio de esquema respecto a la versión anterior (votación por fuerza de cambio)","");
-  L.push("- Antes: una fila por fuerza de cambio (F1–F7) con las columnas ID, Fuerza de cambio, Tendencias asociadas, Impacto, Certidumbre, destacada_top3 y Comentario.");
-  L.push("- Ahora: una fila por evidencia (T1–T20, la antigua «tendencia») con las columnas participante_id, fuerza_id, fuerza_de_cambio, evidencia_id, evidencia, impacto, certidumbre, favorita y comentario.");
+  L.push("Nombres de columna (sin cambios): fuerza_id y fuerza_de_cambio identifican el ámbito de transformación (A1–A7); evidencia_id y evidencia identifican la fuerza de cambio votada (F1–F20).");
+  L.push("");
+  L.push("## Cambio de esquema respecto a la versión anterior (votación por ámbito de transformación)","");
+  L.push("- Antes: una fila por ámbito de transformación (A1–A7) con las columnas ID, Ámbito de transformación, Tendencias asociadas, Impacto, Certidumbre, destacada_top3 y Comentario.");
+  L.push("- Ahora: una fila por fuerza de cambio (F1–F20, la antigua «tendencia») con las columnas participante_id, fuerza_id, fuerza_de_cambio, evidencia_id, evidencia, impacto, certidumbre, favorita y comentario.");
   L.push("- Desaparece destacada_top3 (ya no hay Top 3) y aparece favorita (true/false, sin límite).");
-  L.push("- El importador del módulo 04 · Future Scenarios Lab debe aceptar una fila por evidencia con estas columnas. Este artefacto no tiene acceso al importador para comprobarlo.");
+  L.push("- El importador del módulo 04 · Future Scenarios Lab debe aceptar una fila por fuerza de cambio con estas columnas. Este artefacto no tiene acceso al importador para comprobarlo.");
   return L.join("\n")+"\n";
 }
 /* PDF mínimo escrito a mano: Helvetica estándar, sin dependencias */
@@ -2784,12 +2787,12 @@ function reportPdf(sub, AGG){
   }
   function link(x,yy,w,h,uri){ A.push([x,PH-yy-h,x+w,PH-yy,uri]); }
   function bars(x,yy,n,col){ for(var i=1;i<=4;i++){ var h=3+i*2.2; rect(x+(i-1)*5.2, yy+10.5-h, 3.8, h, i<=n? col : COL.off); } }
-  function runHead(){ if(pages.length>1 && curBlock){ rect(M,y,3,11,COL["f"+curBlock.n]); text(M+9,y+8.5,("FUERZA DE CAMBIO · "+curBlock.id+" · "+curBlock.name).toUpperCase().slice(0,92),7,true,COL.ink3); y+=26; } }
+  function runHead(){ if(pages.length>1 && curBlock){ rect(M,y,3,11,COL["f"+curBlock.n]); text(M+9,y+8.5,("ÁMBITO DE TRANSFORMACIÓN · "+DID(curBlock.id)+" · "+curBlock.name).toUpperCase().slice(0,92),7,true,COL.ink3); y+=26; } }
   function ensure(h){ if(y+h>PH-52){ newPage(); runHead(); } }
   function footer(k,n){
     P=pages[k-1];
     rect(M,PH-34,CW,.6,COL.line);
-    text(M,PH-22,"The Future CIO Challenge | CIO 2032 · Informe individual de votación por evidencias",7.5,false,COL.ink3);
+    text(M,PH-22,"The Future CIO Challenge | CIO 2032 · Informe individual de votación por fuerzas de cambio",7.5,false,COL.ink3);
     text(M,PH-22,"Página "+k+" de "+n,7.5,false,COL.ink3,"right",CW);
   }
   function para(lines,x,size,bold,col,lh){ lines.forEach(function(l){ text(x,y+size,l,size,bold,col); y+=lh; }); }
@@ -2808,7 +2811,7 @@ function reportPdf(sub, AGG){
   FORCES.forEach(function(f,i){ rect(i*PW/7,118,PW/7,4,COL["f"+f.n]); });
   text(M,44,"TREND LAB · CIO 2032",8.5,true,"#8FA8FF");
   text(M,72,"Informe de votación individual",23,true,COL.white);
-  text(M,94,"Fuerzas de cambio, evidencias, noticias y tu votación",11,false,"#B0BDCC");
+  text(M,94,"Ámbitos de transformación, fuerzas de cambio, evidencias y tu votación",11,false,"#B0BDCC");
   y=146;
   rect(M,y,CW,64,COL.soft);
   text(M+16,y+22,"PARTICIPANTE",7.5,true,COL.ink3);
@@ -2816,26 +2819,26 @@ function reportPdf(sub, AGG){
   var ds=new Date().toLocaleDateString("es-ES",{day:"numeric",month:"long",year:"numeric"});
   text(M,y+22,"FECHA",7.5,true,COL.ink3,"right",CW-16); text(M,y+43,ds,11,false,COL.ink2,"right",CW-16);
   y+=82;
-  var stats=[[nDone+" de "+rows.length,"evidencias evaluadas"],[String(nFav),"evidencias favoritas"],[nForces+" de "+FORCES.length,"fuerzas con todas sus evidencias evaluadas"]], sw=(CW-24)/3;
+  var stats=[[nDone+" de "+rows.length,"fuerzas de cambio evaluadas"],[String(nFav),"fuerzas de cambio favoritas"],[nForces+" de "+FORCES.length,"ámbitos con todas sus fuerzas de cambio evaluadas"]], sw=(CW-24)/3;
   stats.forEach(function(s,i){ var sx=M+i*(sw+12); rect(sx,y,sw,.8,COL.line); rect(sx,y+49.2,sw,.8,COL.line); text(sx,y+24,s[0],17,true,COL.ink); text(sx,y+40,s[1],8,false,COL.ink3); });
   y+=70;
-  text(M,y+8,"Tus evidencias favoritas",10,true,COL.ink); y+=18;
-  if(favRows.length){ favRows.forEach(function(r){ var fl=wrapPdf(r.id+" · "+r.title+"  ("+r.fid+")",9.5,true,CW-18); ensure(fl.length*13+4); star(M+5,y+7,5.2,COL.fav); para(fl,M+16,9.5,true,COL.ink,13); }); y+=6; }
-  else { para(wrapPdf("No has marcado ninguna evidencia como favorita (es opcional).",9,false,CW),M,9,false,COL.ink3,12); y+=6; }
+  text(M,y+8,"Tus fuerzas de cambio favoritas",10,true,COL.ink); y+=18;
+  if(favRows.length){ favRows.forEach(function(r){ var fl=wrapPdf(DID(r.id)+" · "+r.title+"  ("+DID(r.fid)+")",9.5,true,CW-18); ensure(fl.length*13+4); star(M+5,y+7,5.2,COL.fav); para(fl,M+16,9.5,true,COL.ink,13); }); y+=6; }
+  else { para(wrapPdf("No has marcado ninguna fuerza de cambio como favorita (es opcional).",9,false,CW),M,9,false,COL.ink3,12); y+=6; }
   text(M,y+8,"Cómo leer este informe",10,true,COL.ink); y+=20;
-  para(wrapPdf("La jerarquía es Fuerza de cambio > Evidencias > Noticias. La votación se hace sobre cada evidencia (T1 a T20), que se valora individualmente. Cada fuerza de cambio agrupa sus evidencias y no se vota. Para cada evidencia se recogen su enunciado, el impacto previsto en el rol del CIO, las consecuencias y las noticias consultadas, con enlace, junto a tu votación. Impacto: Nada, Poco, Bastante o Mucho. Certidumbre: Bajo, Medio-bajo, Medio-alto o Alto. «Sin respuesta» indica que aún no has valorado esa evidencia. La estrella indica las evidencias que has marcado como favoritas: es una selección opcional y no cuenta como voto de impacto ni de certidumbre. Son tus respuestas individuales, sin medias ni comparaciones con otros participantes.",8.5,false,CW),M,8.5,false,COL.ink2,12);
+  para(wrapPdf("La jerarquía es Ámbito de transformación > Fuerzas de cambio > Evidencias. La votación se hace sobre cada fuerza de cambio (F1 a F20), que se valora individualmente. Cada ámbito de transformación agrupa sus fuerzas de cambio y no se vota. Para cada fuerza de cambio se recogen su enunciado, el impacto previsto en el rol del CIO, las consecuencias y las evidencias consultadas, con enlace, junto a tu votación. Impacto: Nada, Poco, Bastante o Mucho. Certidumbre: Bajo, Medio-bajo, Medio-alto o Alto. «Sin respuesta» indica que aún no has valorado esa fuerza de cambio. La estrella indica las fuerzas de cambio que has marcado como favoritas: es una selección opcional y no cuenta como voto de impacto ni de certidumbre. Son tus respuestas individuales, sin medias ni comparaciones con otros participantes.",8.5,false,CW),M,8.5,false,COL.ink2,12);
   y+=14;
   FORCES.forEach(function(f){
     var col=COL["f"+f.n];
     curBlock=f; ensure(230);
-    rect(M,y,4,18,col); text(M+12,y+13,"FUERZA DE CAMBIO "+f.id+"  ·  "+forceEv(sub.st,f)+" DE "+f.trends.length+" EVIDENCIAS EVALUADAS",7.5,true,col);
+    rect(M,y,4,18,col); text(M+12,y+13,"ÁMBITO DE TRANSFORMACIÓN "+DID(f.id)+"  ·  "+forceEv(sub.st,f)+" DE "+f.trends.length+" FUERZAS DE CAMBIO EVALUADAS",7.5,true,col);
     var nl=wrapPdf(f.name,13,true,CW-12); nl.forEach(function(l,i){ text(M+12,y+32+i*16,l,13,true,COL.ink); });
     y+=34+nl.length*16;
     var dl=wrapPdf(f.desc,9.5,false,CW-12); para(dl,M+12,9.5,false,COL.ink2,13); y+=6;
-    ensure(30); label("Evidencias asociadas ("+f.trends.length+")",col);
+    ensure(30); label("Fuerzas de cambio asociadas ("+f.trends.length+")",col);
     f.trends.forEach(function(id){
       var c=CATALOG[id]||{}, r=rowOf[id];
-      var titleL=wrapPdf("Evidencia "+id+" · "+TITLES[id],11,true,CW), claimL=c.titulo? wrapPdf(c.titulo,9.5,false,CW) : [], descL=c.descripcion? wrapPdf(c.descripcion,9,false,CW) : [], impL=c.impacto? wrapPdf(c.impacto,9,false,CW) : [];
+      var titleL=wrapPdf("Fuerza de cambio "+DID(id)+" · "+TITLES[id],11,true,CW), claimL=c.titulo? wrapPdf(c.titulo,9.5,false,CW) : [], descL=c.descripcion? wrapPdf(c.descripcion,9,false,CW) : [], impL=c.impacto? wrapPdf(c.impacto,9,false,CW) : [];
       var hA=titleL.length*14+(claimL.length?3+claimL.length*13:0)+(descL.length?4+descL.length*12.5:0)+(impL.length?12+15+impL.length*12.5:0)+8+44;
       ensure(hA+50);
       rect(M,y,CW,.8,COL.line); y+=14;
@@ -2860,7 +2863,7 @@ function reportPdf(sub, AGG){
       var ev=(Array.isArray(c.evidencias)? c.evidencias : []).filter(function(e){ return e && typeof e.t==="string"; });
       if(ev.length){
         var el=ev.map(function(e){ return wrapPdf(e.t,9,true,CW-14); }), hE=15+el.reduce(function(a,l){return a+l.length*12+11+4;},0);
-        ensure(hE>200? 90 : hE+10); label("Noticias relacionadas",col);
+        ensure(hE>200? 90 : hE+10); label("Evidencias relacionadas",col);
         ev.forEach(function(e,i){
           var ok=typeof e.u==="string" && /^https:\/\//.test(e.u), lines=el[i];
           ensure(lines.length*12+20);
@@ -2879,14 +2882,14 @@ function reportPdf(sub, AGG){
   curBlock=null; ensure(80);
   text(M,y+10,"Resumen de tu votación",13,true,COL.ink); y+=26;
   var cols=[{x:M+10,w:262},{x:M+290,w:100},{x:M+395,w:96},{x:M+498}];
-  function tableHead(){ rect(M,y,CW,20,COL.head); ["Evidencia","Impacto","Certidumbre","Fav."].forEach(function(h,i){ text(cols[i].x,y+13.5,h.toUpperCase(),7.5,true,COL.ink2); }); y+=20; }
+  function tableHead(){ rect(M,y,CW,20,COL.head); ["Fuerza de cambio","Impacto","Certidumbre","Fav."].forEach(function(h,i){ text(cols[i].x,y+13.5,h.toUpperCase(),7.5,true,COL.ink2); }); y+=20; }
   ensure(60); tableHead();
   FORCES.forEach(function(f){
     var col=COL["f"+f.n];
     if(y+44>PH-52){ newPage(); tableHead(); }
-    rect(M,y,CW,18,COL.soft); rect(M,y,3,18,col); text(M+10,y+12.5,(f.id+" · "+f.name).slice(0,96).toUpperCase(),7,true,col); y+=18;
+    rect(M,y,CW,18,COL.soft); rect(M,y,3,18,col); text(M+10,y+12.5,(DID(f.id)+" · "+f.name).slice(0,96).toUpperCase(),7,true,col); y+=18;
     f.trends.forEach(function(id){
-      var r=rowOf[id], tl=wrapPdf(id+" · "+r.title,9.5,true,cols[0].w), h=Math.max(26,tl.length*12+12);
+      var r=rowOf[id], tl=wrapPdf(DID(id)+" · "+r.title,9.5,true,cols[0].w), h=Math.max(26,tl.length*12+12);
       if(y+h>PH-52){ newPage(); tableHead(); }
       rect(M,y+h-.5,CW,.5,COL.line);
       tl.forEach(function(l,i){ text(cols[0].x,y+(h-tl.length*12)/2+9.5+i*12,l,9.5,true,COL.ink); });
@@ -2900,12 +2903,12 @@ function reportPdf(sub, AGG){
     var ar=AGG.rows.slice().sort(function(a,b){ return b.fav-a.fav || (b.mean==null?-1:b.mean)-(a.mean==null?-1:a.mean) || EV_IDS.indexOf(a.id)-EV_IDS.indexOf(b.id); }), abase=AGG.favBase;
     curBlock=null; ensure(120);
     text(M,y+10,"Resultados agregados de la sesión",13,true,COL.ink); y+=24;
-    para(wrapPdf("Participantes registrados: "+AGG.kpi.reg+". Base para el porcentaje de favoritas: "+abase+" participantes que han valorado o marcado al menos una evidencia. Impacto medio y certidumbre media en escala de 1 a 4. Las métricas se muestran por separado: las evidencias más marcadas como favoritas no tienen por qué coincidir con las de mayor impacto o certidumbre.",8.5,false,CW),M,8.5,false,COL.ink2,12); y+=8;
+    para(wrapPdf("Participantes registrados: "+AGG.kpi.reg+". Base para el porcentaje de favoritas: "+abase+" participantes que han valorado o marcado al menos una fuerza de cambio. Impacto medio y certidumbre media en escala de 1 a 4. Las métricas se muestran por separado: las fuerzas de cambio más marcadas como favoritas no tienen por qué coincidir con las de mayor impacto o certidumbre.",8.5,false,CW),M,8.5,false,COL.ink2,12); y+=8;
     var ac=[{x:M+10},{x:M+268},{x:M+338},{x:M+418},{x:M+466}];
-    function aHead(){ rect(M,y,CW,20,COL.head); ["Evidencia","Impacto","Certidumbre","Favoritas","%"].forEach(function(h,i){ text(ac[i].x,y+13.5,h.toUpperCase(),7.5,true,COL.ink2); }); y+=20; }
+    function aHead(){ rect(M,y,CW,20,COL.head); ["Fuerza de cambio","Impacto","Certidumbre","Favoritas","%"].forEach(function(h,i){ text(ac[i].x,y+13.5,h.toUpperCase(),7.5,true,COL.ink2); }); y+=20; }
     aHead();
     ar.forEach(function(r,idx){
-      var tl=wrapPdf(r.id+" · "+TITLES[r.id],9,true,250), h=Math.max(24,tl.length*11.5+10);
+      var tl=wrapPdf(DID(r.id)+" · "+TITLES[r.id],9,true,250), h=Math.max(24,tl.length*11.5+10);
       if(y+h>PH-52){ newPage(); aHead(); }
       if(idx%2===1) rect(M,y,CW,h,COL.soft);
       rect(M,y+h-.5,CW,.5,COL.line);
@@ -2916,28 +2919,28 @@ function reportPdf(sub, AGG){
     });
     y+=14;
     var best=ar.filter(function(r){ return r.fav>0; }).slice(0,3);
-    ensure(60); text(M,y+10,"Evidencias más marcadas como favoritas",11,true,COL.ink); y+=22;
-    if(!best.length) para(wrapPdf("Todavía nadie ha marcado evidencias como favoritas.",9,false,CW),M,9,false,COL.ink3,12);
+    ensure(60); text(M,y+10,"Fuerzas de cambio más marcadas como favoritas",11,true,COL.ink); y+=22;
+    if(!best.length) para(wrapPdf("Todavía nadie ha marcado fuerzas de cambio como favoritas.",9,false,CW),M,9,false,COL.ink3,12);
     best.forEach(function(r){
-      var fo=fById(r.fid), col=COL["f"+r.t], tt=wrapPdf(r.id+" · "+TITLES[r.id]+" — "+r.fav+" de "+abase+" ("+fmtPct(r.favPct)+")",9.5,true,CW-18), trl=wrapPdf("Fuerza de cambio: "+r.fid+" · "+fo.name,8.5,false,CW-18);
+      var fo=fById(r.fid), col=COL["f"+r.t], tt=wrapPdf(DID(r.id)+" · "+TITLES[r.id]+" — "+r.fav+" de "+abase+" ("+fmtPct(r.favPct)+")",9.5,true,CW-18), trl=wrapPdf("Ámbito de transformación: "+DID(r.fid)+" · "+fo.name,8.5,false,CW-18);
       ensure(tt.length*13+trl.length*12+14); rect(M,y,3,tt.length*13+trl.length*12+4,col); star(M+13,y+7,5,COL.fav);
       para(tt,M+24,9.5,true,COL.ink,13); para(trl,M+24,8.5,false,COL.ink2,12); y+=8;
     });
     y+=8;
     var okI=AGG.rows.filter(function(r){ return r.n>=MIN_N; }).sort(function(a,b){ return b.mean-a.mean; });
     var concl=[];
-    if(okI.length) concl.push("La evidencia con mayor impacto percibido es "+okI[0].id+" · "+TITLES[okI[0].id]+" (media "+fmtNum(okI[0].mean)+" de 4).");
-    else concl.push("Todavía no hay evidencias con al menos "+MIN_N+" valoraciones con criterio para hablar de impacto percibido.");
-    if(best.length) concl.push("La evidencia más marcada como favorita es "+best[0].id+" · "+TITLES[best[0].id]+" ("+best[0].fav+" de "+abase+").");
+    if(okI.length) concl.push("La fuerza de cambio con mayor impacto percibido es "+DID(okI[0].id)+" · "+TITLES[okI[0].id]+" (media "+fmtNum(okI[0].mean)+" de 4).");
+    else concl.push("Todavía no hay fuerzas de cambio con al menos "+MIN_N+" valoraciones con criterio para hablar de impacto percibido.");
+    if(best.length) concl.push("La fuerza de cambio más marcada como favorita es "+DID(best[0].id)+" · "+TITLES[best[0].id]+" ("+best[0].fav+" de "+abase+").");
     var dv=AGG.rows.filter(function(r){ return r.cat==="alto-dividido"; });
-    if(dv.length) concl.push("Con alto impacto y opiniones divididas: "+dv.map(function(r){ return r.id; }).join(", ")+".");
+    if(dv.length) concl.push("Con alto impacto y opiniones divididas: "+dv.map(function(r){ return DID(r.id); }).join(", ")+".");
     ensure(60); text(M,y+10,"Conclusiones disponibles de la sesión",11,true,COL.ink); y+=22;
     concl.forEach(function(t){ var cl=wrapPdf("• "+t,9,false,CW); ensure(cl.length*12+4); para(cl,M,9,false,COL.ink,12); });
     para(wrapPdf("Lectura descriptiva calculada a partir de las respuestas recibidas; no sustituye al análisis del equipo.",8,false,CW),M,8,false,COL.ink3,11);
     y+=10;
   }
   var ow=(sub.st.own&&sub.st.own[1]||[]);
-  if(ow.length){ ensure(40); label("Evidencias propuestas por ti (sin votación)",COL.ink3); ow.forEach(function(o){ var ol=wrapPdf("• "+o.t+(o.m? " — "+o.m : ""),9,false,CW); ensure(ol.length*12+4); para(ol,M,9,false,COL.ink,12); }); }
+  if(ow.length){ ensure(40); label("Fuerzas de cambio propuestas por ti (sin votación)",COL.ink3); ow.forEach(function(o){ var ol=wrapPdf("• "+o.t+(o.m? " — "+o.m : ""),9,false,CW); ensure(ol.length*12+4); para(ol,M,9,false,COL.ink,12); }); }
   pages.forEach(function(pg,i){ footer(i+1,pages.length); });
   var objs=[], n=pages.length, kids=[];
   function add(s){ objs.push(s); return objs.length; }
@@ -2955,7 +2958,7 @@ function reportPdf(sub, AGG){
   objs.forEach(function(o,i){ offs.push(out.length); out+=(i+1)+" 0 obj\n"+o+"\nendobj\n"; });
   var xr=out.length;
   out+="xref\n0 "+(objs.length+1)+"\n0000000000 65535 f \n"+offs.map(function(o){ return ("0000000000"+o).slice(-10)+" 00000 n \n"; }).join("");
-  out+="trailer\n<< /Size "+(objs.length+1)+" /Root 1 0 R /Info << /Title ("+pdfStr("Informe de votación individual por evidencias - CIO 2032")+") >> >>\nstartxref\n"+xr+"\n%%EOF";
+  out+="trailer\n<< /Size "+(objs.length+1)+" /Root 1 0 R /Info << /Title ("+pdfStr("Informe de votación individual por fuerzas de cambio - CIO 2032")+") >> >>\nstartxref\n"+xr+"\n%%EOF";
   var u=new Uint8Array(out.length); for(var i=0;i<out.length;i++) u[i]=out.charCodeAt(i)&255;
   return u;
 }
@@ -3005,14 +3008,14 @@ function doExport(kind, who){
 }
 function exportButtons(who){
   return '<div class="exlist">'+
-    '<div class="exrow"><div><b>Descargar informe</b><span>PDF con las 7 fuerzas de cambio, sus evidencias y las noticias que las respaldan (con enlace), la votación individual de impacto y certidumbre de cada evidencia y las evidencias favoritas (en la versión de administración, también los resultados agregados y las conclusiones disponibles) · .pdf</span></div><button type="button" class="btn" data-action="export-pdf" data-who="'+who+'">Descargar informe</button></div>'+
-    '<div class="exrow"><div><b>Exportar resultados</b><span>Archivo de texto UTF-8 en formato Markdown con un registro por evidencia (T1–T20): participante_id, fuerza_id, fuerza_de_cambio, evidencia_id, evidencia, impacto, certidumbre y favorita (true/false). Cambia el esquema respecto a la versión por fuerzas (una fila por fuerza y destacada_top3): el importador del módulo 04 · Future Scenarios Lab debe aceptar este formato · .txt</span></div><button type="button" class="btn btn-primary" data-action="export-res" data-who="'+who+'">Exportar resultados</button></div>'+
+    '<div class="exrow"><div><b>Descargar informe</b><span>PDF con los 7 ámbitos de transformación, sus fuerzas de cambio y las evidencias que las respaldan (con enlace), la votación individual de impacto y certidumbre de cada fuerza de cambio y las fuerzas de cambio favoritas (en la versión de administración, también los resultados agregados y las conclusiones disponibles) · .pdf</span></div><button type="button" class="btn" data-action="export-pdf" data-who="'+who+'">Descargar informe</button></div>'+
+    '<div class="exrow"><div><b>Exportar resultados</b><span>Archivo de texto UTF-8 en formato Markdown con un registro por fuerza de cambio (F1–F20): participante_id, fuerza_id, fuerza_de_cambio, evidencia_id, evidencia, impacto, certidumbre y favorita (true/false). Los nombres de columna no cambian: fuerza_id y fuerza_de_cambio identifican el ámbito de transformación (A1–A7); evidencia_id y evidencia identifican la fuerza de cambio votada (F1–F20). Cambia el esquema respecto a la versión por ámbitos (una fila por ámbito y destacada_top3): el importador del módulo 04 · Future Scenarios Lab debe aceptar este formato · .txt</span></div><button type="button" class="btn btn-primary" data-action="export-res" data-who="'+who+'">Exportar resultados</button></div>'+
     (who==="adm"? '<div class="exrow"><div><b>Copiar texto</b><span>Copia la votación como texto, lista para pegar directamente en el módulo 04 · Future Scenarios Lab, sin descargar archivo</span></div><button type="button" class="btn btn-primary" data-action="export-copy" data-who="adm">Copiar texto</button></div>'+
       '<div class="exrow"><div><b>Copiar todos</b><span>Junta en un solo texto la votación de todos los participantes que ya han empezado (cada una empieza con su título), para pegarla de una vez</span></div><button type="button" class="btn" data-action="export-copyall" data-who="adm">Copiar todos</button></div>' : '')+'</div>';
 }
 /* ===================== render ===================== */
 var VIEWS={inicio:viewInicio, mapa:viewMapa, fuerzas:viewFuerzas, resumen:viewResumen, capacidades:viewCapacidades, vision:viewVision, equipo:viewEquipo, registro:viewRegistro};
-var TITLES_PAGE={inicio:"The Future CIO Challenge", mapa:"3 dimensiones a explorar", fuerzas:"Fuerzas de cambio", resumen:"Resumen de tu votación", capacidades:"Capacidades del CIO", vision:"Tu visión del CIO 2032", equipo:"Trend Lab | Results Dashboard", registro:"Registro de participante"};
+var TITLES_PAGE={inicio:"The Future CIO Challenge", mapa:"3 dimensiones a explorar", fuerzas:"Ámbitos de transformación", resumen:"Resumen de tu votación", capacidades:"Capacidades del CIO", vision:"Tu visión del CIO 2032", equipo:"Trend Lab | Results Dashboard", registro:"Registro de participante"};
 function render(opts){
   opts=opts||{};
   var r=route(), app=$("#app"), y=window.scrollY, ae=document.activeElement, fk=ae&&ae.getAttribute&&ae.getAttribute("data-key"), ss=null, se=null;
@@ -3155,7 +3158,7 @@ function act(a, el){
       if(evCount(state)===EV_IDS.length){
         state.fzOk=true; if(isComplete(state) && !state.finalizedAt) state.finalizedAt=nowIso();
         touch(); toast("Respuestas confirmadas."); go(state.caps.confirmed? "vision" : "capacidades");
-      } else toast("Faltan evidencias por valorar.");
+      } else toast("Faltan fuerzas de cambio por valorar.");
       break;
     case "acc":
       var k=d.sec; ui.open[k]=!ui.open[k];
@@ -3297,10 +3300,10 @@ function heroFocus(n){
   var fig=$(".hero-viz"); if(!fig) return;
   fig.setAttribute("data-focus", n||heroSelDim()||"");
   var cap=$("#heroCap"); if(!cap) return;
-  if(!n){ cap.textContent="Las siete fuerzas de cambio exteriores agrupan las 19 evidencias. La interior reúne las capacidades del CIO."; return; }
+  if(!n){ cap.textContent="Los siete ámbitos de transformación exteriores agrupan las 19 fuerzas de cambio. La interior reúne las capacidades del CIO."; return; }
   if(n===8){ cap.innerHTML='<b>'+esc(TERRITORIES[3].name)+'</b><br>6 macrocapacidades'; return; }
   var f=FORCES[n-1];
-  cap.innerHTML='<b>'+esc(f.id+" · "+f.name)+'</b><br>'+f.trends.length+(f.trends.length===1? " evidencia" : " evidencias");
+  cap.innerHTML='<b>'+esc(DID(f.id)+" · "+f.name)+'</b><br>'+f.trends.length+(f.trends.length===1? " fuerza de cambio" : " fuerzas de cambio");
 }
 document.addEventListener("mouseover", function(e){
   var h=e.target.closest&&e.target.closest("[data-hero]"); if(h) heroFocus(+h.getAttribute("data-hero"));
@@ -3319,7 +3322,7 @@ document.addEventListener("focusin", function(e){
 });
 function scatCap(id){
   var el=$("#scap"); if(!el) return; var r=calc(admAll()).rows.filter(function(x){return x.id===id;})[0]; if(!r) return;
-  el.textContent="Evidencia "+id+" · "+TITLES[id]+". Impacto "+(r.mean==null?"sin datos":r.mean.toFixed(2))+", desacuerdo "+(r.sd==null?"sin datos":r.sd.toFixed(2))+", "+r.n+" valoraciones con criterio, "+r.fav+" favorita"+(r.fav===1?"":"s")+".";
+  el.textContent="Fuerza de cambio "+DID(id)+" · "+TITLES[id]+". Impacto "+(r.mean==null?"sin datos":r.mean.toFixed(2))+", desacuerdo "+(r.sd==null?"sin datos":r.sd.toFixed(2))+", "+r.n+" valoraciones con criterio, "+r.fav+" favorita"+(r.fav===1?"":"s")+".";
 }
 window.addEventListener("hashchange", function(){ render(); });
 window.addEventListener("pageshow", function(){ updateChrome(); });
