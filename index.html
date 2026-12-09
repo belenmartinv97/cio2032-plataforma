@@ -2740,10 +2740,11 @@ function resultsTxt(sub){
   L.push("Jerarquía: Ámbito de transformación → Fuerzas de cambio → Evidencias. Unidad de votación: fuerza de cambio (F1 a F20). Los ámbitos de transformación (A1 a A7) agrupan las fuerzas de cambio y no se votan.");
   L.push("Fuerzas de cambio evaluadas: "+evCount(sub.st)+" de "+rows.length+". Fuerzas de cambio favoritas: "+(favs.length? favs.length+" ("+favs.map(function(r){ return DID(r.id); }).join(", ")+")" : "ninguna"));
   L.push("");
-  L.push("| participante_id | fuerza_id | fuerza_de_cambio | evidencia_id | evidencia | impacto | certidumbre | favorita | comentario |");
-  L.push("|-----------------|-----------|------------------|--------------|-----------|---------|-------------|----------|------------|");
-  rows.forEach(function(r){ L.push("| "+c(sub.pid||"")+" | "+DID(r.fid)+" | "+c(r.ftitle)+" | "+DID(r.id)+" | "+c(r.title)+" | "+r.imp+" | "+r.cert+" | "+(r.fav? "true" : "false")+" | "+c(r.comment)+" |"); });
+  L.push("| participante_id | fuerza_id | fuerza_de_cambio | evidencia_id | evidencia | impacto | certidumbre | favorita | comentario | ambito_id | ambito_titulo | fuerza_cambio_id | fuerza_cambio_titulo | impacto_valor | certidumbre_valor |");
+  L.push("|-----------------|-----------|------------------|--------------|-----------|---------|-------------|----------|------------|-----------|---------------|------------------|----------------------|---------------|-------------------|");
+  rows.forEach(function(r){ L.push("| "+c(sub.pid||"")+" | "+DID(r.fid)+" | "+c(r.ftitle)+" | "+DID(r.id)+" | "+c(r.title)+" | "+r.imp+" | "+r.cert+" | "+(r.fav? "true" : "false")+" | "+c(r.comment)+" | "+DID(r.fid)+" | "+c(r.ftitle)+" | "+DID(r.id)+" | "+c(r.title)+" | "+r.impScore+" | "+r.certScore+" |"); });
   L.push("");
+  L.push("## Registros individuales (JSON)","","```json",JSON.stringify(rows.map(function(r){ return {participante_id:sub.pid||"", ambito_id:DID(r.fid), ambito_titulo:r.ftitle, fuerza_cambio_id:DID(r.id), fuerza_cambio_titulo:r.title, impacto:r.imp, certidumbre:r.cert, impacto_valor:r.impScore, certidumbre_valor:r.certScore, favorita:!!r.fav, comentario:r.comment||""}; }),null,1),"```","");
   var ownR=(sub.st.own&&sub.st.own[1]||[]).map(function(o){ return "| "+c(o.t)+" | "+c(o.m||"")+" |"; });
   if(ownR.length){ L.push("## Fuerzas de cambio propuestas por el participante (sin votación)",""); L.push("| Fuerza de cambio propuesta | Comentario |"); L.push("|---------------------|------------|"); ownR.forEach(function(x){ L.push(x); }); L.push(""); }
   L.push("## Capacidades del CIO seleccionadas y añadidas","");
@@ -2762,6 +2763,7 @@ function resultsTxt(sub){
   L.push("## Cambio de esquema respecto a la versión anterior (votación por ámbito de transformación)","");
   L.push("- Antes: una fila por ámbito de transformación (A1–A7) con las columnas ID, Ámbito de transformación, Tendencias asociadas, Impacto, Certidumbre, destacada_top3 y Comentario.");
   L.push("- Ahora: una fila por fuerza de cambio (F1–F20, la antigua «tendencia») con las columnas participante_id, fuerza_id, fuerza_de_cambio, evidencia_id, evidencia, impacto, certidumbre, favorita y comentario.");
+  L.push("- Columnas añadidas al final (las anteriores no cambian): ambito_id y ambito_titulo (A1–A7), fuerza_cambio_id y fuerza_cambio_titulo (F1–F20), impacto_valor y certidumbre_valor (0 = sin respuesta; escala 1–4). El bloque JSON repite cada registro individual con favorita (true/false) y el comentario literal del participante (vacío si no existe).");
   L.push("- Desaparece destacada_top3 (ya no hay Top 3) y aparece favorita (true/false, sin límite).");
   L.push("- El importador del módulo 04 · Future Scenarios Lab debe aceptar una fila por fuerza de cambio con estas columnas. Este artefacto no tiene acceso al importador para comprobarlo.");
   return L.join("\n")+"\n";
@@ -2817,6 +2819,7 @@ function reportPdf(sub, AGG){
   text(M+16,y+22,"PARTICIPANTE",7.5,true,COL.ink3);
   text(M+16,y+43,fullName(sub)+(sub.demo? " (datos de demostración)" : ""),14,true,COL.ink);
   var ds=new Date().toLocaleDateString("es-ES",{day:"numeric",month:"long",year:"numeric"});
+  if(sub.pid) text(M+16,y+58,"Identificador: "+sub.pid,8,false,COL.ink3);
   text(M,y+22,"FECHA",7.5,true,COL.ink3,"right",CW-16); text(M,y+43,ds,11,false,COL.ink2,"right",CW-16);
   y+=82;
   var stats=[[nDone+" de "+rows.length,"fuerzas de cambio evaluadas"],[String(nFav),"fuerzas de cambio favoritas"],[nForces+" de "+FORCES.length,"ámbitos con todas sus fuerzas de cambio evaluadas"]], sw=(CW-24)/3;
@@ -2899,6 +2902,15 @@ function reportPdf(sub, AGG){
     });
   });
   y+=14;
+  curBlock=null; ensure(70); text(M,y+10,"Registro individual de la votación",13,true,COL.ink); y+=24;
+  FORCES.forEach(function(f){ f.trends.forEach(function(id){
+    var r=rowOf[id], col=COL["f"+f.n];
+    var a=wrapPdf(DID(id)+" · "+r.title,9.5,true,CW-12), b=wrapPdf("Ámbito de transformación: "+DID(f.id)+" · "+f.name+"   |   participante_id: "+(sub.pid||"—"),8.5,false,CW-12),
+      c2=wrapPdf("Impacto: "+r.imp+(r.impScore? " ("+r.impScore+")" : "")+"   ·   Certidumbre: "+r.cert+(r.certScore? " ("+r.certScore+")" : "")+"   ·   favorita: "+(r.fav? "true" : "false"),8.5,false,CW-12),
+      m=wrapPdf("comentario: "+(r.comment? r.comment : "—"),8.5,false,CW-12), h=(a.length+b.length+c2.length+m.length)*12+8;
+    ensure(h); rect(M,y,3,h-4,col); para(a,M+12,9.5,true,COL.ink,12); para(b,M+12,8.5,false,COL.ink2,12); para(c2,M+12,8.5,false,COL.ink,12); para(m,M+12,8.5,false,COL.ink2,12); y+=8;
+  }); });
+  y+=10;
   if(AGG){
     var ar=AGG.rows.slice().sort(function(a,b){ return b.fav-a.fav || (b.mean==null?-1:b.mean)-(a.mean==null?-1:a.mean) || EV_IDS.indexOf(a.id)-EV_IDS.indexOf(b.id); }), abase=AGG.favBase;
     curBlock=null; ensure(120);
@@ -3009,7 +3021,7 @@ function doExport(kind, who){
 function exportButtons(who){
   return '<div class="exlist">'+
     '<div class="exrow"><div><b>Descargar informe</b><span>PDF con los 7 ámbitos de transformación, sus fuerzas de cambio y las evidencias que las respaldan (con enlace), la votación individual de impacto y certidumbre de cada fuerza de cambio y las fuerzas de cambio favoritas (en la versión de administración, también los resultados agregados y las conclusiones disponibles) · .pdf</span></div><button type="button" class="btn" data-action="export-pdf" data-who="'+who+'">Descargar informe</button></div>'+
-    '<div class="exrow"><div><b>Exportar resultados</b><span>Archivo de texto UTF-8 en formato Markdown con un registro por fuerza de cambio (F1–F20): participante_id, fuerza_id, fuerza_de_cambio, evidencia_id, evidencia, impacto, certidumbre y favorita (true/false). Los nombres de columna no cambian: fuerza_id y fuerza_de_cambio identifican el ámbito de transformación (A1–A7); evidencia_id y evidencia identifican la fuerza de cambio votada (F1–F20). Cambia el esquema respecto a la versión por ámbitos (una fila por ámbito y destacada_top3): el importador del módulo 04 · Future Scenarios Lab debe aceptar este formato · .txt</span></div><button type="button" class="btn btn-primary" data-action="export-res" data-who="'+who+'">Exportar resultados</button></div>'+
+    '<div class="exrow"><div><b>Exportar resultados</b><span>Archivo de texto UTF-8 en formato Markdown con un registro por fuerza de cambio (F1–F20): participante_id, fuerza_id, fuerza_de_cambio, evidencia_id, evidencia, impacto, certidumbre y favorita (true/false). Se añaden las columnas ambito_id, ambito_titulo, fuerza_cambio_id, fuerza_cambio_titulo, impacto_valor, certidumbre_valor y un bloque JSON con el comentario literal. Los nombres de columna anteriores no cambian: fuerza_id y fuerza_de_cambio identifican el ámbito de transformación (A1–A7); evidencia_id y evidencia identifican la fuerza de cambio votada (F1–F20). Cambia el esquema respecto a la versión por ámbitos (una fila por ámbito y destacada_top3): el importador del módulo 04 · Future Scenarios Lab debe aceptar este formato · .txt</span></div><button type="button" class="btn btn-primary" data-action="export-res" data-who="'+who+'">Exportar resultados</button></div>'+
     (who==="adm"? '<div class="exrow"><div><b>Copiar texto</b><span>Copia la votación como texto, lista para pegar directamente en el módulo 04 · Future Scenarios Lab, sin descargar archivo</span></div><button type="button" class="btn btn-primary" data-action="export-copy" data-who="adm">Copiar texto</button></div>'+
       '<div class="exrow"><div><b>Copiar todos</b><span>Junta en un solo texto la votación de todos los participantes que ya han empezado (cada una empieza con su título), para pegarla de una vez</span></div><button type="button" class="btn" data-action="export-copyall" data-who="adm">Copiar todos</button></div>' : '')+'</div>';
 }
